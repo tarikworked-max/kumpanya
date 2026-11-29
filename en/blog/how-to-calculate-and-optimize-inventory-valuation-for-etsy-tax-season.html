@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Calculate and Optimize Inventory Valuation for Etsy Tax Season | Kumpanya Dijital</title><meta name="description" content="Tax season can be a stressful time for Etsy sellers, especially when it comes to accurately valuing remaining inventory and calculating cost of goods sold "><style>:root{--bg:#f6f4ef;--fg:#1c2230;--muted:#5d6676;--card:#fff;--line:#e2ddd2;--accent:#c8661f}
+@media (prefers-color-scheme:dark){:root{--bg:#141a24;--fg:#e6ebf2;--muted:#93a0b4;--card:#1b2330;--line:#2f3b4e;--accent:#f2b84b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.7 system-ui,"Segoe UI",sans-serif}
+.w{max-width:720px;margin:0 auto;padding:32px max(16px,env(safe-area-inset-left)) 64px}a{color:var(--accent)}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.2}h2{margin-top:2em}p,li{color:var(--fg)}
+.cta{background:var(--card);border:1px solid var(--accent);border-radius:10px;padding:20px;margin:40px 0}
+.btn{display:inline-block;background:var(--accent);color:#fff;font-weight:700;padding:12px 22px;border-radius:8px;text-decoration:none}
+nav{font-size:14px;margin-bottom:24px}</style></head>
+<body><div class="w"><nav><a href="https://tarikworked-max.github.io/kumpanya/en/">Kumpanya Dijital</a> · <a href="https://tarikworked-max.github.io/kumpanya/en/blog/">Blog</a></nav><h1>How to Calculate and Optimize Inventory Valuation for Etsy Tax Season</h1>
+<p>Tax season can be a stressful time for Etsy sellers, especially when it comes to accurately valuing remaining inventory and calculating cost of goods sold (COGS). Many handmade and vintage sellers rely on rough estimates, leading to overpaid taxes or costly IRS audits. By implementing a structured Excel-based inventory valuation method, you can accurately track your ending stock, reduce tax liabilities, and protect your profit margins.</p>
+<h2>Why Accurate Inventory Valuation Matters for Etsy Sellers</h2>
+<p>When you sell physical goods on Etsy, your net taxable income is directly affected by how much inventory you hold at the end of the fiscal year. COGS is calculated using a simple formula:</p>
+<p>COGS = Beginning Inventory + Purchases - Ending Inventory</p>
+<p>If your ending inventory is miscalculated, your COGS is distorted. Overvaluing your ending inventory artificially lowers your COGS, making your profits look higher than they actually are—meaning you pay more taxes than necessary. Conversely, undervaluing inventory creates compliance risks. Using Excel to track your unit acquisition costs ensures your numbers are mathematically airtight.</p>
+<p>To set up your valuation tracker in Excel, organize your columns as follows:</p>
+<ul>
+<li>Column A: Item SKU / Description</li>
+<li>Column B: Units on Hand</li>
+<li>Column C: Unit Material Cost</li>
+<li>Column D: Direct Labor Cost per Unit</li>
+<li>Column E: Total Unit Cost</li>
+<li>Column F: Total Ending Value</li>
+</ul>
+<p>In cell E2, enter the formula `=C2+D2` to calculate the total cost per unit. Then in cell F2, enter `=B2*E2` and drag it down to calculate total valuation per SKU.</p>
+<h2>Step-by-Step Inventory Valuation Using FIFO Method</h2>
+<p>The First-In, First-Out (FIFO) method assumes that the oldest inventory items are sold first. This is the standard accounting practice accepted by tax authorities and provides the most accurate reflection of current asset value.</p>
+<p>Let's walk through a concrete numerical example for an Etsy jewelry shop:</p>
+<ul>
+<li>Beginning Inventory: 50 handmade silver rings produced at 10 each =500</li>
+<li>Mid-year Batch Production: 100 rings produced at 12 each (due to rising silver prices) =1,200</li>
+<li>Total Goods Available: 150 units with a total pool cost of 1,700</li>
+</ul>
+<p>If your physical year-end stock count shows 60 units remaining, FIFO logic dictates that the remaining stock consists of the most recent production batch:</p>
+<ul>
+<li>60 units *12 unit cost = 720 ending inventory value.</li>
+</ul>
+<p>Your COGS for the year is calculated as:</p>
+<p>`1,700 (Total Goods Available) - 720 (Ending Inventory) =980 (COGS)`.</p>
+<p>To automate this in Excel without manual sorting, use a lookup table structure where batch dates are sorted chronologically. In your valuation summary sheet, apply the formula `=SUMPRODUCT(Ending_Units, Unit_Costs)` referencing your batch table range.</p>
+<h2>Identifying and Writing Off Obsolescence and Dead Stock</h2>
+<p>Tax laws often allow businesses to write down the value of damaged, seasonal, or obsolete inventory that cannot be sold at full price. For Etsy sellers, holiday decor items that didn't sell by January or supplies that deteriorated in storage tie up working capital and distort tax reports.</p>
+<p>To calculate your dead stock write-down threshold in Excel:</p>
+<ul>
+<li>Column A: Item Name</li>
+<li>Column B: Last Sale Date</li>
+<li>Column C: Months Inactive</li>
+<li>Column D: Original Cost</li>
+<li>Column E: Net Realizable Value (NRV)</li>
+</ul>
+<p>If an item has been inactive for more than 12 months (Column C &gt; 12), apply a write-down formula in Column F to reflect market value:</p>
+<p>`=IF(C2&gt;12, MIN(D2*0.25, NRV), D2)`</p>
+<p>This formula automatically reduces the valuation of stagnant items to 25% of their original cost or estimated salvage value, lowering your taxable asset base legally and safely.</p>
+<h2>Streamline Your Etsy Business Operations Today</h2>
+<p>Managing inventory valuation, tax logs, and COGS calculations manually in scattered spreadsheets wastes valuable hours that should be spent on crafting and marketing. Stop losing profit to complex tax calculations and administrative errors.</p>
+<p>Discover the Small Business Toolkit—featuring pre-built, automated Excel and Google Sheets templates designed specifically for Etsy sellers and small business owners. Calculate accurate COGS, track seasonal cash flow, and simplify tax season in minutes. Get instant access to the complete toolkit and protect your hard-earned margins today.</p>
+<div class="cta"><b>Small Business Toolkit (Excel + Google Sheets)</b><p>Inventory with reorder alerts, cash book, monthly profit report, customer credit and invoices in one file. Formulas ready. One-time $12, 14-day refund.</p><a class="btn" href="https://buy.polar.sh/polar_cl_zjN6m32WJdGnAhCaKmpDMih6c4gJGDER1bCqI0kd2Jb">Get the toolkit</a></div></div></body></html>

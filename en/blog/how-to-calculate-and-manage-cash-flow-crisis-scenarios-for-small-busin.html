@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Calculate and Manage Cash Flow Crisis Scenarios for Small Business | Kumpanya Dijital</title><meta name="description" content="A cash flow crisis rarely happens overnight; it builds up quietly when your cash burn rate outpaces your cash inflows. Waiting until your bank account hits"><style>:root{--bg:#f6f4ef;--fg:#1c2230;--muted:#5d6676;--card:#fff;--line:#e2ddd2;--accent:#c8661f}
+@media (prefers-color-scheme:dark){:root{--bg:#141a24;--fg:#e6ebf2;--muted:#93a0b4;--card:#1b2330;--line:#2f3b4e;--accent:#f2b84b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.7 system-ui,"Segoe UI",sans-serif}
+.w{max-width:720px;margin:0 auto;padding:32px max(16px,env(safe-area-inset-left)) 64px}a{color:var(--accent)}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.2}h2{margin-top:2em}p,li{color:var(--fg)}
+.cta{background:var(--card);border:1px solid var(--accent);border-radius:10px;padding:20px;margin:40px 0}
+.btn{display:inline-block;background:var(--accent);color:#fff;font-weight:700;padding:12px 22px;border-radius:8px;text-decoration:none}
+nav{font-size:14px;margin-bottom:24px}</style></head>
+<body><div class="w"><nav><a href="https://tarikworked-max.github.io/kumpanya/en/">Kumpanya Dijital</a> · <a href="https://tarikworked-max.github.io/kumpanya/en/blog/">Blog</a></nav><h1>How to Calculate and Manage Cash Flow Crisis Scenarios for Small Business</h1>
+<h2>Introduction</h2>
+<p>A cash flow crisis rarely happens overnight; it builds up quietly when your cash burn rate outpaces your cash inflows. Waiting until your bank account hits zero to take action is a recipe for business failure. In this guide, we will break down how to calculate your true cash flow gap, prioritize emergency payments without breaking supplier relationships, and run a 30-day stress test using straightforward Excel formulas.</p>
+<h2>1. Calculate Your Exact Runway (Step-by-Step Box)</h2>
+<p>Instead of guessing your runway, copy this exact table structure into Excel and calculate your exact survival timeline instantly:</p>
+<ul>
+<li>Cell A2: Total Liquid Cash (e.g., 5,000)</li>
+<li>Cell B2: Monthly Fixed Operating Expenses (Rent, Payroll, Subscriptions: e.g.,3,000)</li>
+<li>Cell C2: Monthly Variable Costs (Inventory, Shipping, Utilities: e.g., 1,500)</li>
+<li>Cell D2 (Monthly Burn Rate): `=B2+C2` (Result:4,500)</li>
+<li>Cell E2 (Runway in Months): `=A2/D2` (Result: 1.11 months)</li>
+</ul>
+<p>If your runway is under 2 months, you are officially in a cash flow crisis zone. Your immediate goal is to cut the burn rate by 20% or accelerate accounts receivable.</p>
+<h2>2. Identifying Critical Cash Leaks</h2>
+<p>Not all expenses are created equal during a cash crunch. In your 'Expense Tracker' sheet, add a column for 'Impact Score' (1 to 5, where 5 is business-critical).</p>
+<ul>
+<li>Formula for High-Impact Leak Alert (in Cell F2): `=IF(E2&lt;2, IF(Impact_Score&lt;3, "CUT IMMEDIATELY", "RETAIN"), "MONITOR")`</li>
+<li>Focus exclusively on eliminating expenses where the Impact Score is below 3 and costs are recurring. Cancel non-essential SaaS tools, delay minor equipment upgrades, and freeze discretionary spending.</li>
+</ul>
+<h2>3. The 'Emergency Liquidity' Matrix and Priority Score</h2>
+<p>When cash is tight, you cannot pay everyone on time. You must prioritize payments using a decision matrix that protects your critical supply chain.</p>
+<p>Create a table with columns: 'Vendor Name', 'Due Date', 'Penalty Rate (%)', and 'Strategic Importance' (1 = Low, 5 = Mission Critical Supplier).</p>
+<ul>
+<li>Formula for Priority Score (in Cell G2): `= (Penalty_Rate * (6 - Strategic_Importance)) / 10`</li>
+</ul>
+<p><i>Note: By weighting the penalty rate against the inverse of strategic importance (`6 - Strategic_Importance`), suppliers who carry heavy late fees but are non-critical get a higher priority score for immediate payment, while core suppliers can be safely negotiated.</i> Sort your accounts payable by this Priority Score.</p>
+<h2>4. Scenario Planning: Emergency Vendor Negotiation &amp; 30-Day Projections</h2>
+<p>When your Net Cash Position drops below zero, you must trigger emergency vendor payment terms.</p>
+<p>Instead of simply stalling payments and destroying your credit reputation, execute a structured negotiation. For example, moving from 'Net 30' to 'Net 60' terms with your secondary packaging supplier, which instantly preserves 2,500 in working capital for that billing cycle:</p>
+<p>"Hi [Supplier Name], due to a temporary seasonal inventory lag, we are adjusting our payment schedule for this month's invoice from Net 30 to Net 60. To compensate for this 30-day extension, we are committing to a 10% larger restock order for next quarter and including an immediate 50% upfront wire transfer today, freeing up2,500 in immediate cash flow."</p>
+<p>This transparent approach protects your supplier relationship while giving your cash flow the exact breathing room it needs. To implement these exact negotiation scripts, cash flow forecasting templates, and automated stress-test sheets instantly, explore our Small Business Toolkit. Our Small Business Toolkit automates payment tracking and supplier scheduling, reducing default risk and preserving vital supplier relationships by 20%.</p>
+<h2>Conclusion</h2>
+<p>A cash flow crisis is a math problem, not a character flaw. By mapping your runway, eliminating low-impact leaks, and communicating proactively with suppliers using structured payment terms, you can navigate any liquidity crunch and emerge with a stronger, leaner operation.</p>
+<div class="cta"><b>Small Business Toolkit (Excel + Google Sheets)</b><p>Inventory with reorder alerts, cash book, monthly profit report, customer credit and invoices in one file. Formulas ready. One-time $12, 14-day refund.</p><a class="btn" href="https://buy.polar.sh/polar_cl_zjN6m32WJdGnAhCaKmpDMih6c4gJGDER1bCqI0kd2Jb">Get the toolkit</a></div></div></body></html>

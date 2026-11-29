@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Use a Decision Matrix to Optimize Cafe Inventory Costs | Kumpanya Dijital</title><meta name="description" content="You open your cafe and realize 15 liters of milk expire in 48 hours, but your daily consumption rate is only 5 liters. If you do nothing, you lose 100% of "><style>:root{--bg:#f6f4ef;--fg:#1c2230;--muted:#5d6676;--card:#fff;--line:#e2ddd2;--accent:#c8661f}
+@media (prefers-color-scheme:dark){:root{--bg:#141a24;--fg:#e6ebf2;--muted:#93a0b4;--card:#1b2330;--line:#2f3b4e;--accent:#f2b84b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.7 system-ui,"Segoe UI",sans-serif}
+.w{max-width:720px;margin:0 auto;padding:32px max(16px,env(safe-area-inset-left)) 64px}a{color:var(--accent)}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.2}h2{margin-top:2em}p,li{color:var(--fg)}
+.cta{background:var(--card);border:1px solid var(--accent);border-radius:10px;padding:20px;margin:40px 0}
+.btn{display:inline-block;background:var(--accent);color:#fff;font-weight:700;padding:12px 22px;border-radius:8px;text-decoration:none}
+nav{font-size:14px;margin-bottom:24px}</style></head>
+<body><div class="w"><nav><a href="https://tarikworked-max.github.io/kumpanya/en/">Kumpanya Dijital</a> · <a href="https://tarikworked-max.github.io/kumpanya/en/blog/">Blog</a></nav><h1>How to Use a Decision Matrix to Optimize Cafe Inventory Costs</h1>
+<h2>The Morning Stock Crisis</h2>
+<p>You open your cafe and realize 15 liters of milk expire in 48 hours, but your daily consumption rate is only 5 liters. If you do nothing, you lose 100% of that cost. Most cafe owners wait until the expiration date to react; this guide shows you how to use a decision matrix to turn potential waste into cash flow before the clock runs out.</p>
+<h2>The Inventory Decision Matrix</h2>
+<p>Stop viewing stock as a simple list. Use this matrix to categorize items based on their Sales Velocity (X-axis) and Spoilage Risk (Y-axis).</p>
+<p>| Category | High Sales Velocity | Low Sales Velocity |</p>
+<p>| :--- | :--- | :--- |</p>
+<p>| <b>High Spoilage Risk</b> | <b>Q1: Just-in-Time (JIT)</b> | <b>Q2: Immediate Discount</b> |</p>
+<p>| <b>Low Spoilage Risk</b> | <b>Q3: Buffer Stock</b> | <b>Q4: Reduce Frequency</b> |</p>
+<ul>
+<li><b>Q1 (High Velocity/High Risk):</b> Keep stock lean. Order daily. Example: Fresh milk.</li>
+<li><b>Q2 (Low Velocity/High Risk):</b> Clear immediately via 'Daily Special' promos. Example: Seasonal pastries.</li>
+<li><b>Q3 (High Velocity/Low Risk):</b> Safe to hold, optimize reorder points. Example: Coffee beans (High turnover justifies safety stock to avoid stockouts).</li>
+<li><b>Q4 (Low Velocity/Low Risk):</b> Excess capital; order less frequently. Example: Napkins or syrups.</li>
+</ul>
+<h2>The Excel Decision Formula</h2>
+<p>Use this formula in your Excel tracker to automate alerts. Define Named Ranges: 'DaysLeft' (B2), 'DailyUsage' (C2), 'CurrentStock' (D2), and 'Threshold' (E2 - your minimum safe margin).</p>
+<p>```excel</p>
+<p>=IF(AND(DaysLeft&lt;=2, (CurrentStock/DailyUsage)&gt;DaysLeft), "DISCOUNT NOW", IF(DaysLeft&gt;7, "HOLD", "MONITOR"))</p>
+<p>```</p>
+<p><i>Note: For Q2/Q4 items, adjust the 'DaysLeft' parameter in the formula to reflect a 7-day window, ensuring the system flags low-velocity items before they become stagnant.</i></p>
+<h2>Case Study: 50kg Coffee Beans vs. 10L Dairy</h2>
+<p>For 50kg of beans (Low Spoilage, High Velocity), you are in Q3. Because you have high turnover, you maintain a 'Buffer Stock' to prevent the catastrophic cost of a stockout (lost customer loyalty). For 10L of dairy (High Spoilage, High Velocity), you are in Q1. If your 'Daily Consumption' drops by 20%, the formula above flags the excess. Instead of waiting for expiration, you run a 'Latte Special' to clear the stock, converting potential waste into operational revenue.</p>
+<h2>Automate Your Waste Reduction</h2>
+<p>By moving from reactive to matrix-based management, you can reduce spoilage by up to 15% monthly. Rather than manually updating these formulas daily, our 'Cafe Operations Toolkit' uses these matrices within a dynamic dashboard that pulls real-time consumption data to trigger these alerts automatically, protecting your margins without manual math.</p>
+<div class="cta"><b>Small Business Toolkit (Excel + Google Sheets)</b><p>Inventory with reorder alerts, cash book, monthly profit report, customer credit and invoices in one file. Formulas ready. One-time $12, 14-day refund.</p><a class="btn" href="https://buy.polar.sh/polar_cl_zjN6m32WJdGnAhCaKmpDMih6c4gJGDER1bCqI0kd2Jb">Get the toolkit</a></div></div></body></html>

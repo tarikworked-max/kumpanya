@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Etsy Profitability: How to Stop Losing Money on Every Sale | Kumpanya Dijital</title><meta name="description" content="Many Etsy sellers fall into a trap: they see high gross revenue but struggle to pay themselves. If your bank balance doesn't reflect your sales volume, you"><style>:root{--bg:#f6f4ef;--fg:#1c2230;--muted:#5d6676;--card:#fff;--line:#e2ddd2;--accent:#c8661f}
+@media (prefers-color-scheme:dark){:root{--bg:#141a24;--fg:#e6ebf2;--muted:#93a0b4;--card:#1b2330;--line:#2f3b4e;--accent:#f2b84b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.7 system-ui,"Segoe UI",sans-serif}
+.w{max-width:720px;margin:0 auto;padding:32px max(16px,env(safe-area-inset-left)) 64px}a{color:var(--accent)}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.2}h2{margin-top:2em}p,li{color:var(--fg)}
+.cta{background:var(--card);border:1px solid var(--accent);border-radius:10px;padding:20px;margin:40px 0}
+.btn{display:inline-block;background:var(--accent);color:#fff;font-weight:700;padding:12px 22px;border-radius:8px;text-decoration:none}
+nav{font-size:14px;margin-bottom:24px}</style></head>
+<body><div class="w"><nav><a href="https://tarikworked-max.github.io/kumpanya/en/">Kumpanya Dijital</a> · <a href="https://tarikworked-max.github.io/kumpanya/en/blog/">Blog</a></nav><h1>Etsy Profitability: How to Stop Losing Money on Every Sale</h1>
+<p>Many Etsy sellers fall into a trap: they see high gross revenue but struggle to pay themselves. If your bank balance doesn't reflect your sales volume, you aren't just selling products; you are funding Etsy's fee structure. This guide provides the exact Excel architecture to isolate your true net profit and stop the 'hidden fee' bleed.</p>
+<h2>1. The Professional Profit Tracking Architecture</h2>
+<p>To capture the full cost of a sale, your spreadsheet must distinguish between product price and shipping, as Etsy applies fees to both. Build your tracker with these columns:</p>
+<ul>
+<li><b>Column A:</b> Item Name</li>
+<li><b>Column B:</b> Selling Price</li>
+<li><b>Column C:</b> Shipping Charged to Customer</li>
+<li><b>Column D:</b> COGS (Actual material + labor cost)</li>
+<li><b>Column E:</b> Actual Shipping Cost (Postage + packaging material)</li>
+<li><b>Column F:</b> Transaction Fee `=(B2+C2)*0.065`</li>
+<li><b>Column G:</b> Payment Processing Fee `=(B2+C2)*0.03 + 0.25`</li>
+<li><b>Column H:</b> Listing Fee `=0.20 * Quantity Sold` (Note: Multi-quantity orders trigger 0.20 per item)</li>
+<li><b>Column I:</b> Offsite Ads Fee `=(B2+C2) * Your_Rate`</li>
+<li><b>Column J:</b> Regulatory Operating Fee (e.g., 0.005 for UK/EU sales)</li>
+<li><b>Column K:</b> Net Profit `=B2+C2-D2-E2-F2-G2-H2-I2-J2`</li>
+</ul>
+<h2>2. Critical Fee Management &amp; Data Retrieval</h2>
+<ul>
+<li><b>Finding Your Offsite Ads Rate:</b> Go to <b>Shop Manager &gt; Settings &gt; Payment Settings &gt; Offsite Ads</b>. Your rate is either 12% or 15%. Input this exact percentage into your formula for Column I. Remember, this is calculated on the <i>total transaction value</i> (Price + Shipping).</li>
+<li><b>Regulatory Fees:</b> If you sell to regions like the UK or EU, Etsy charges a Regulatory Operating Fee. This is a percentage of the total transaction. Add this in Column J to avoid surprise end-of-month deficits.</li>
+<li><b>Overhead Allocation:</b> To calculate true profit, you must account for non-variable costs (Etsy Plus subscription, software, shop tools). Calculate your monthly fixed costs, divide by your average monthly sales volume, and subtract this 'Overhead per Unit' from your Net Profit (Column K).</li>
+</ul>
+<h2>3. Calculating Your Break-Even Point</h2>
+<p>To ensure a sale covers its own existence, use the Break-Even calculation. Do not use margin percentage for this; use absolute dollar amounts:</p>
+<p><b>Break-Even Price = (Birim Sabit Maliyet) + (Birim Değişken Giderler)</b></p>
+<ul>
+<li><b>Birim Sabit Maliyet:</b> (Aylık Toplam Sabit Giderler) / (Aylık Ortalama Satış Adedi).</li>
+<li><b>Birim Değişken Giderler:</b> (Transaction Fee + Processing Fee + Listing Fee + Offsite Ads + COGS + Actual Shipping).</li>
+</ul>
+<p>If your selling price is lower than this total, you are paying for the privilege of selling.</p>
+<h2>4. Operational Optimization Strategy</h2>
+<p>If your Net Profit in Column K is consistently low, stop guessing.</p>
+<ol>
+<li><b>Shipping Strategy:</b> If your 'Actual Shipping' (Col E) is higher than 'Shipping Charged' (Col C), you are subsidizing the customer. Use Etsy's 'Shipping Profiles' to align these costs.</li>
+<li><b>Offsite Ads Impact:</b> If your profit margin drops below 15% when Offsite Ads are active, consider if your product price point can support this or if you need to optimize your COGS.</li>
+<li><b>Tax Separation:</b> Always keep your tax liability (VAT/Sales Tax) separate from your Net Profit. These are collected by Etsy as a 'Marketplace Facilitator' in most regions, but ensure your personal business tax provisions are accounted for outside of this operational spreadsheet.</li>
+</ol>
+<div class="cta"><b>Small Business Toolkit (Excel + Google Sheets)</b><p>Inventory with reorder alerts, cash book, monthly profit report, customer credit and invoices in one file. Formulas ready. One-time $12, 14-day refund.</p><a class="btn" href="https://buy.polar.sh/polar_cl_zjN6m32WJdGnAhCaKmpDMih6c4gJGDER1bCqI0kd2Jb">Get the toolkit</a></div></div></body></html>

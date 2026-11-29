@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Calculate Shipping Profile Profitability for Etsy Sellers | Kumpanya Dijital</title><meta name="description" content="Most sellers underestimate shipping costs because they overlook that Etsy charges a 6.5% transaction fee on the *total* amount paid by the customer, includ"><style>:root{--bg:#f6f4ef;--fg:#1c2230;--muted:#5d6676;--card:#fff;--line:#e2ddd2;--accent:#c8661f}
+@media (prefers-color-scheme:dark){:root{--bg:#141a24;--fg:#e6ebf2;--muted:#93a0b4;--card:#1b2330;--line:#2f3b4e;--accent:#f2b84b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.7 system-ui,"Segoe UI",sans-serif}
+.w{max-width:720px;margin:0 auto;padding:32px max(16px,env(safe-area-inset-left)) 64px}a{color:var(--accent)}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.2}h2{margin-top:2em}p,li{color:var(--fg)}
+.cta{background:var(--card);border:1px solid var(--accent);border-radius:10px;padding:20px;margin:40px 0}
+.btn{display:inline-block;background:var(--accent);color:#fff;font-weight:700;padding:12px 22px;border-radius:8px;text-decoration:none}
+nav{font-size:14px;margin-bottom:24px}</style></head>
+<body><div class="w"><nav><a href="https://tarikworked-max.github.io/kumpanya/en/">Kumpanya Dijital</a> · <a href="https://tarikworked-max.github.io/kumpanya/en/blog/">Blog</a></nav><h1>How to Calculate Shipping Profile Profitability for Etsy Sellers</h1>
+<h2>The Hidden Cost of Etsy Shipping</h2>
+<p>Most sellers underestimate shipping costs because they overlook that Etsy charges a 6.5% transaction fee on the <i>total</i> amount paid by the customer, including shipping. If you charge 10 for shipping, you effectively lose0.65 to Etsy, plus payment processing fees. This guide provides a robust Excel framework to calculate the true impact of your shipping profiles on your bottom line.</p>
+<h2>Step 1: Building the Weighted Average Shipping Cost (WASC)</h2>
+<p>Since shipping varies by zone (e.g., Zone 1 vs. Zone 8), using a single 'Actual Cost' is a recipe for loss. You must calculate a Weighted Average Cost based on your historical order distribution.</p>
+<ul>
+<li>Column A: Shipping Zone</li>
+<li>Column B: % of Orders to this Zone</li>
+<li>Column C: Avg Shipping Cost to this Zone</li>
+<li>Cell D2 (WASC): `=SUMPRODUCT(B2:B9, C2:C9)`</li>
+</ul>
+<h2>Step 2: The Profitability Matrix</h2>
+<p>Set up your Excel to account for the Etsy fee on shipping and the cost of the label.</p>
+<ul>
+<li>Column A: Product Price</li>
+<li>Column B: Shipping Charged to Customer</li>
+<li>Column C: WASC (from Step 1)</li>
+<li>Column D: Etsy Transaction Fee (6.5% of total): `=(A2+B2)*0.065`</li>
+<li>Column E: Payment Processing Fee (3% + 0.25): `=(A2+B2)*0.03 + 0.25`</li>
+<li>Column F: Net Shipping Profit/Loss: `=B2 - C2 - (B2<i>0.065) - (B2</i>0.03)`</li>
+</ul>
+<h2>Step 3: The35 Free Shipping Guarantee Break-Even Analysis</h2>
+<p>To offer free shipping on orders over $35 without eroding your margins, you must shift the cost into the product price. Your break-even price per item is:</p>
+<p>`Break-Even Price = (COGS + WASC + Fixed Transaction Fees) / (1 - Total Fee %)`</p>
+<p>If your margin target is 30%, your retail price must be:</p>
+<p>`Target Price = Break-Even Price / (1 - 0.30)`</p>
+<p>Use this formula to determine if your product can absorb the shipping cost while maintaining your desired margin. If the resulting price is higher than your competitors, you must reduce your COGS or optimize packaging weight before activating the Free Shipping Guarantee.</p>
+<h2>Strategic Implementation</h2>
+<ol>
+<li>Input your last 30 days of shipping data into the WASC matrix.</li>
+<li>Calculate the 'Net Shipping Profit/Loss' for every active shipping profile.</li>
+<li>If Column F is negative, your shipping profile is effectively a discount you are paying out of your profit. Adjust your 'Shipping Charged to Customer' or 'Product Price' by the amount in Column F to reach a neutral or positive state.</li>
+</ol>
+<p>By treating shipping as a variable cost center rather than a flat fee, you stop subsidizing logistics and start protecting your net profit margins.</p>
+<div class="cta"><b>Small Business Toolkit (Excel + Google Sheets)</b><p>Inventory with reorder alerts, cash book, monthly profit report, customer credit and invoices in one file. Formulas ready. One-time $12, 14-day refund.</p><a class="btn" href="https://buy.polar.sh/polar_cl_zjN6m32WJdGnAhCaKmpDMih6c4gJGDER1bCqI0kd2Jb">Get the toolkit</a></div></div></body></html>

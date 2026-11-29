@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Calculate and Optimize Small Business Fleet and Delivery Costs in Excel | Kumpanya Dijital</title><meta name="description" content="Delivery and fleet management expenses can quietly erode profit margins for small businesses, local distributors, and e-commerce sellers. As fuel prices fl"><style>:root{--bg:#f6f4ef;--fg:#1c2230;--muted:#5d6676;--card:#fff;--line:#e2ddd2;--accent:#c8661f}
+@media (prefers-color-scheme:dark){:root{--bg:#141a24;--fg:#e6ebf2;--muted:#93a0b4;--card:#1b2330;--line:#2f3b4e;--accent:#f2b84b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.7 system-ui,"Segoe UI",sans-serif}
+.w{max-width:720px;margin:0 auto;padding:32px max(16px,env(safe-area-inset-left)) 64px}a{color:var(--accent)}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.2}h2{margin-top:2em}p,li{color:var(--fg)}
+.cta{background:var(--card);border:1px solid var(--accent);border-radius:10px;padding:20px;margin:40px 0}
+.btn{display:inline-block;background:var(--accent);color:#fff;font-weight:700;padding:12px 22px;border-radius:8px;text-decoration:none}
+nav{font-size:14px;margin-bottom:24px}</style></head>
+<body><div class="w"><nav><a href="https://tarikworked-max.github.io/kumpanya/en/">Kumpanya Dijital</a> · <a href="https://tarikworked-max.github.io/kumpanya/en/blog/">Blog</a></nav><h1>How to Calculate and Optimize Small Business Fleet and Delivery Costs in Excel</h1>
+<p>Delivery and fleet management expenses can quietly erode profit margins for small businesses, local distributors, and e-commerce sellers. As fuel prices fluctuate, maintenance expenses accumulate, and driver labor hours increase, failing to accurately track delivery costs per order makes it impossible to set profitable pricing. This comprehensive guide walks you through building a robust delivery cost tracking system in Excel, providing exact formulas and actionable steps to reduce operational expenses without sacrificing customer satisfaction.</p>
+<h2>1. Identifying Core Components of Small Business Delivery Costs</h2>
+<p>To effectively calculate your true delivery expenses, you must separate fixed vehicle ownership costs from variable operating expenses. Blending these numbers hides inefficiencies and leads to underpriced shipping rates.</p>
+<p>Fixed delivery costs remain constant regardless of how many orders you deliver in a month. These include vehicle depreciation, commercial insurance premiums, licensing, and routine registration fees. Variable delivery costs fluctuate directly with delivery volume and mileage, encompassing fuel consumption, tire replacements, scheduled maintenance, and driver wages.</p>
+<p>To set up your Excel tracking spreadsheet, organize your columns with clear data types:</p>
+<ul>
+<li>Column A: Date (`YYYY-MM-DD`)</li>
+<li>Column B: Route ID / Order Number (`Text`)</li>
+<li>Column C: Total Distance Traveled in Miles (`Number`)</li>
+<li>Column D: Fuel Consumed in Gallons (`Number`)</li>
+<li>Column E: Cost Per Gallon (`Currency`)</li>
+<li>Column F: Driver Hourly Rate (`Currency`)</li>
+<li>Column G: Total Delivery Time in Hours (`Number`)</li>
+<li>Column H: Maintenance Allocation Per Trip (`Currency`)</li>
+</ul>
+<h2>2. Calculating Variable Trip Costs and Fuel Efficiency</h2>
+<p>Fuel represents one of the largest controllable variable expenses in fleet management. To track trip-level fuel expenses and overall fleet efficiency in Excel, you must calculate both total fuel cost and miles per gallon (MPG).</p>
+<p>In your Excel worksheet, calculate the total fuel cost for a specific delivery route in cell `I2` using the following formula:</p>
+<p>`=D2*E2`</p>
+<p>Next, calculate the vehicle fuel efficiency (MPG) for that trip in cell `J2` using:</p>
+<p>`=C2/D2`</p>
+<p>If your fleet utilizes electric vehicles (EVs) instead of gas-powered vans, replace fuel consumption with kilowatt-hours (kWh) consumed and multiply by your commercial electricity rate per kWh. For example, if a delivery van consumes 45 kWh on a route and your electricity rate is 0.15 per kWh, your charging cost is `=45*0.15`, yielding6.75 for that specific trip.</p>
+<h2>3. Factoring in Driver Labor and Maintenance Allocations</h2>
+<p>Delivery costs extend far beyond fuel. Driver wages and vehicle wear-and-tear must be integrated proportionally into every route calculation to determine true fulfillment expenses.</p>
+<p>Calculate total driver labor cost for a trip in cell `K2` by multiplying hours worked by the hourly rate:</p>
+<p>`=F2*G2`</p>
+<p>Vehicle maintenance costs should be allocated based on mileage or monthly depreciation. To calculate a standard maintenance cost per mile, divide total monthly maintenance expenses by total monthly miles driven. In cell `L2`, calculate the trip maintenance allocation by multiplying trip miles by your historical maintenance cost per mile (e.g., 0.12 per mile):</p>
+<p>`=C2*0.12`</p>
+<p>Now, calculate the total trip cost in cell `M2` by summing fuel, labor, and maintenance allocations:</p>
+<p>`=I2+K2+L2`</p>
+<p>If a delivery route covers 45 miles, consumes 3.5 gallons of fuel at4.00/gallon, requires 2 hours of driver labor at 20.00/hour, and incurs a maintenance allocation of5.40, your total trip cost calculation is:</p>
+<ul>
+<li>Fuel Cost: `=3.5*4.00` = 14.00</li>
+<li>Labor Cost: `=20.00*2` =40.00</li>
+<li>Maintenance Allocation: `=45*0.12` = 5.40</li>
+<li>Total Trip Cost (`=14.00+40.00+5.40`): <b>59.40</b></li>
+</ul>
+<h2>4. Calculating Cost Per Order and Optimizing Delivery Margins</h2>
+<p>Knowing your total route cost is only half the battle; you must distribute this cost across the actual number of orders delivered on that route to determine your true cost per fulfillment.</p>
+<p>Add Column `N` for Total Orders Delivered on Route (`Integer`). In cell `O2`, calculate your Cost Per Order using:</p>
+<p>`=M2/N2`</p>
+<p>If Route 101 cost 59.40 to execute and successfully delivered 12 distinct customer orders, your cost per order is:</p>
+<p>`=59.40/12` = <b>4.95 per order</b>.</p>
+<p>If you charge customers a flat 4.00 delivery fee, you are losing0.95 on every single delivery. To eliminate this hidden profit leak, implement the following optimization strategies:</p>
+<ol>
+<li><b>Route Batching and Density:</b> Group deliveries geographically to increase orders per route (`N2`), which directly drives down the denominator in your Cost Per Order formula.</li>
+<li><b>Dynamic Delivery Fee Thresholds:</b> Require a minimum order value (e.g., $50) to qualify for free or discounted local delivery, ensuring product margins absorb fulfillment overhead.</li>
+<li><b>Supplier Tool Integration:</b> For seamless bookkeeping, pair your manual spreadsheet calculations with our comprehensive Small Business Toolkit to automate expense categorization and instantly audit delivery profitability across all sales channels.</li>
+</ol>
+<div class="cta"><b>Small Business Toolkit (Excel + Google Sheets)</b><p>Inventory with reorder alerts, cash book, monthly profit report, customer credit and invoices in one file. Formulas ready. One-time $12, 14-day refund.</p><a class="btn" href="https://buy.polar.sh/polar_cl_zjN6m32WJdGnAhCaKmpDMih6c4gJGDER1bCqI0kd2Jb">Get the toolkit</a></div></div></body></html>

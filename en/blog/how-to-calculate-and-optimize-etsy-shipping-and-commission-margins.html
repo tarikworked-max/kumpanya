@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Calculate and Optimize Etsy Shipping and Commission Margins | Kumpanya Dijital</title><meta name="description" content="Running an Etsy shop requires meticulous attention to detail, especially when managing multiple fee structures and shipping expenses. Many sellers watch th"><style>:root{--bg:#f6f4ef;--fg:#1c2230;--muted:#5d6676;--card:#fff;--line:#e2ddd2;--accent:#c8661f}
+@media (prefers-color-scheme:dark){:root{--bg:#141a24;--fg:#e6ebf2;--muted:#93a0b4;--card:#1b2330;--line:#2f3b4e;--accent:#f2b84b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.7 system-ui,"Segoe UI",sans-serif}
+.w{max-width:720px;margin:0 auto;padding:32px max(16px,env(safe-area-inset-left)) 64px}a{color:var(--accent)}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.2}h2{margin-top:2em}p,li{color:var(--fg)}
+.cta{background:var(--card);border:1px solid var(--accent);border-radius:10px;padding:20px;margin:40px 0}
+.btn{display:inline-block;background:var(--accent);color:#fff;font-weight:700;padding:12px 22px;border-radius:8px;text-decoration:none}
+nav{font-size:14px;margin-bottom:24px}</style></head>
+<body><div class="w"><nav><a href="https://tarikworked-max.github.io/kumpanya/en/">Kumpanya Dijital</a> · <a href="https://tarikworked-max.github.io/kumpanya/en/blog/">Blog</a></nav><h1>How to Calculate and Optimize Etsy Shipping and Commission Margins</h1>
+<p>Running an Etsy shop requires meticulous attention to detail, especially when managing multiple fee structures and shipping expenses. Many sellers watch their revenue grow while their net profit quietly shrinks due to hidden platform commissions, transaction fees, and fluctuating shipping costs. If you want to protect your bottom line, you must master the exact mathematics behind every single sale.</p>
+<p>In this guide, we will break down the exact formulas and step-by-step Excel methods to calculate your true Etsy profit margins, account for every fee, and optimize your shipping strategy without losing customers.</p>
+<h2>1. Deconstructing Etsy Fee Structures in Excel</h2>
+<p>Before calculating your profit, you need a complete inventory of every fee Etsy charges. A standard sale involves multiple cost components that eat into your gross revenue:</p>
+<ul>
+<li><b>Listing Fee:</b> 0.20 charged when an item is listed or renewed (every 4 months or upon sale).</li>
+<li><b>Transaction Fee:</b> 6.5% of the total item price (including shipping and gift wrapping charged by you).</li>
+<li><b>Payment Processing Fee:</b> Varies by region (e.g., in the US, typically 3% +0.25; in the UK/EU, structured around regional payment gateways).</li>
+<li><b>Offsite Ads Fee (if applicable):</b> 12% to 15% for sellers meeting specific revenue thresholds.</li>
+</ul>
+<p>To build a clean fee tracking sheet in Excel, set up your columns as follows:</p>
+<p>| Column | Description | Example Formula / Value |</p>
+<p>|---|---|---|</p>
+<p>| A | Item Sale Price | 30.00 |</p>
+<p>| B | Shipping Charged to Buyer |5.00 |</p>
+<p>| C | Cost of Goods Sold (COGS) | 8.00 |</p>
+<p>| D | Actual Shipping Cost |6.00 |</p>
+<p>| E | Listing Fee | 0.20 |</p>
+<p>| F | Transaction Fee (6.5% of A+B) | `=SUM(A2:B2)*0.065` |</p>
+<p>| G | Payment Processing Fee (US: 3% +0.25) | `=((A2+B2)*0.03)+0.25` |</p>
+<p>Using this structure ensures that you never overlook fixed transaction costs when pricing your handmade goods or digital items.</p>
+<h2>2. Calculating True Net Profit per Order</h2>
+<p>Once your gross revenue and all variable and fixed costs are mapped in Excel, your net profit formula must account for the COGS, actual shipping expenses, and all platform fees combined.</p>
+<p>Let us assume a concrete scenario:</p>
+<ul>
+<li>Item Selling Price: 40.00</li>
+<li>Shipping Charged to Customer:6.00</li>
+<li>Total Gross Revenue: 46.00</li>
+<li>COGS (Materials + Production Time):10.00</li>
+<li>Actual Shipping &amp; Packaging Cost: 7.00</li>
+</ul>
+<p>Now, calculate the fees:</p>
+<ul>
+<li>Listing Fee:0.20</li>
+<li>Transaction Fee (6.5% of 46.00):2.99</li>
+<li>Payment Processing Fee (3% of 46.00 +0.25): 1.63</li>
+</ul>
+<p>Total Deductions = Listing Fee (0.20) + Transaction Fee (2.99) + Payment Processing (1.63) + COGS (10.00) + Actual Shipping (7.00) = 21.82.</p>
+<p>Net Profit = Total Gross Revenue (46.00) - Total Deductions (21.82) =24.18.</p>
+<p>In Excel, your net profit formula in row 2 looks like this:</p>
+<p>`Net Profit = (A2 + B2) - (C2 + D2 + E2 + F2 + G2)`</p>
+<h2>3. Optimizing Shipping Costs and Free Shipping Thresholds</h2>
+<p>Offering 'Free Shipping' is a proven conversion booster on Etsy, but absorbing shipping costs blindly destroys margins. To offer free shipping safely, you must bake the average shipping cost into your item price or set strict minimum order thresholds.</p>
+<p>Step 1: Calculate your weighted average shipping cost across all fulfillment zones.</p>
+<p>Step 2: Add this average shipping cost directly to your base item price.</p>
+<p>Step 3: Factor in that Etsy charges its 6.5% transaction fee on the total price paid by the buyer (which now includes your built-in shipping).</p>
+<p>For example, if your item costs 25 to produce and ship, and your target margin is 50%, your pricing formula accounting for the 6.5% transaction fee and payment processing is:</p>
+<p>`Minimum Price = (COGS + Desired Profit) / (1 - Total Fee Percentage)`</p>
+<p>If total fees equal roughly 10% (transaction + processing), and your target profit plus COGS is35:</p>
+<p>`Minimum Price = 35 / (1 - 0.10) = 38.89`</p>
+<p>Rounding this up to39.00 ensures your profit margin remains fully protected.</p>
+<h2>4. Actionable Next Steps for Etsy Sellers</h2>
+<p>To implement this workflow today:</p>
+<ol>
+<li>Download our comprehensive Small Business Toolkit containing pre-built Excel templates designed specifically for multi-channel Etsy reconciliation and fee tracking.</li>
+<li>Audit your last 50 orders in an Excel spreadsheet to identify any items currently selling at a loss due to overlooked Offsite Ads or underestimated shipping weights.</li>
+<li>Adjust your shipping profiles by zone to prevent cross-border shipping losses.</li>
+</ol>
+<p>Take control of your Etsy shop finances today. Download our 5-page Excel pricing and fee reconciliation template now to instantly secure your profit margins.</p>
+<div class="cta"><b>Small Business Toolkit (Excel + Google Sheets)</b><p>Inventory with reorder alerts, cash book, monthly profit report, customer credit and invoices in one file. Formulas ready. One-time $12, 14-day refund.</p><a class="btn" href="https://buy.polar.sh/polar_cl_zjN6m32WJdGnAhCaKmpDMih6c4gJGDER1bCqI0kd2Jb">Get the toolkit</a></div></div></body></html>

@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Calculate and Optimize Etsy Listing and Auto-Renew Fees | Kumpanya Dijital</title><meta name="description" content="Many Etsy sellers treat the 0.20 listing fee as a negligible cost. However, when you sell high-volume, low-margin items or have hundreds of active listings"><style>:root{--bg:#f6f4ef;--fg:#1c2230;--muted:#5d6676;--card:#fff;--line:#e2ddd2;--accent:#c8661f}
+@media (prefers-color-scheme:dark){:root{--bg:#141a24;--fg:#e6ebf2;--muted:#93a0b4;--card:#1b2330;--line:#2f3b4e;--accent:#f2b84b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.7 system-ui,"Segoe UI",sans-serif}
+.w{max-width:720px;margin:0 auto;padding:32px max(16px,env(safe-area-inset-left)) 64px}a{color:var(--accent)}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.2}h2{margin-top:2em}p,li{color:var(--fg)}
+.cta{background:var(--card);border:1px solid var(--accent);border-radius:10px;padding:20px;margin:40px 0}
+.btn{display:inline-block;background:var(--accent);color:#fff;font-weight:700;padding:12px 22px;border-radius:8px;text-decoration:none}
+nav{font-size:14px;margin-bottom:24px}</style></head>
+<body><div class="w"><nav><a href="https://tarikworked-max.github.io/kumpanya/en/">Kumpanya Dijital</a> · <a href="https://tarikworked-max.github.io/kumpanya/en/blog/">Blog</a></nav><h1>How to Calculate and Optimize Etsy Listing and Auto-Renew Fees</h1>
+<p>Many Etsy sellers treat the 0.20 listing fee as a negligible cost. However, when you sell high-volume, low-margin items or have hundreds of active listings, these fees aggregate into a significant 'profit leak.' This guide provides the mathematical framework to calculate the true impact of listing and auto-renew fees on your net margin and offers an Excel-based strategy to optimize your inventory turnover.</p>
+<h2>The Cumulative Impact of Listing Fees</h2>
+<p>Every time an item sells or expires (every 4 months), Etsy charges a0.20 listing fee. If you have 500 listings and they all auto-renew, you are paying 100 every four months just to keep your shop open, regardless of sales.</p>
+<p>To calculate your 'Listing Cost per Sale' (LCS), use this formula:</p>
+<p>LCS = (Total Active Listings ×0.20) ÷ (Total Monthly Sales Volume)</p>
+<p>If your LCS exceeds 2% of your average product price, your inventory strategy is likely inefficient. You are paying to keep 'dead stock' visible.</p>
+<h2>Excel Strategy: The 'Sell-Through' Decision Matrix</h2>
+<p>Instead of blindly letting listings auto-renew, create a dynamic sheet in Excel to track your 'Listing ROI.'</p>
+<ol>
+<li>Column A: Item Name</li>
+<li>Column B: Days Since Last Sale</li>
+<li>Column C: Total Listing Fees Paid (Last 12 Months)</li>
+<li>Column D: Profit Margin per Unit</li>
+</ol>
+<p>Use an IF statement to flag inefficient listings:</p>
+<p>=IF(AND(B2&gt;120, C2 &gt; (D2 * 0.5)), "Deactivate/Edit Listing", "Keep Active")</p>
+<p>This formula identifies items that haven't sold in 120 days and have incurred listing fees exceeding 50% of your unit profit. These items are dragging down your shop's overall profitability.</p>
+<h2>Optimizing Auto-Renew Settings</h2>
+<p>Etsy's auto-renew feature is convenient but dangerous for seasonal items. If you sell holiday decor, keeping these items active in July is a waste of capital.</p>
+<ul>
+<li><b>Manual Management:</b> For seasonal goods, turn off auto-renew. Use your 'Small Business Toolkit' to set a calendar reminder to reactivate these items 45 days before the peak season begins.</li>
+<li><b>Multi-Quantity Listings:</b> If you sell handmade items, group variations into a single listing rather than creating separate listings for every color or size. This reduces your listing fee footprint by consolidating traffic into one high-performing listing.</li>
+</ul>
+<h2>Protecting Your Net Profit Margin</h2>
+<p>To ensure your pricing covers these 'hidden' listing costs, adjust your base price formula:</p>
+<p>New Base Price = (Direct Production Cost + Desired Net Profit + Fixed Fees + (Annual Listing Fees per SKU ÷ Forecasted Annual Sales)) ÷ (1 - (Etsy Transaction Fee% + Payment Processing Fee%))</p>
+<p>By incorporating the 'Annual Listing Fees per SKU' into your price, you ensure that the cost of visibility is paid by the customer, not deducted from your hard-earned profit.</p>
+<h2>Conclusion</h2>
+<p>Listing fees are an operational expense, not a fixed tax. By monitoring your listing turnover rate and proactively managing seasonal stock, you can reclaim hundreds of dollars in lost margin annually. For a pre-built structure to track these costs alongside your inventory, refer to our Small Business Toolkit's 'Inventory Efficiency' module.</p>
+<div class="cta"><b>Small Business Toolkit (Excel + Google Sheets)</b><p>Inventory with reorder alerts, cash book, monthly profit report, customer credit and invoices in one file. Formulas ready. One-time $12, 14-day refund.</p><a class="btn" href="https://buy.polar.sh/polar_cl_zjN6m32WJdGnAhCaKmpDMih6c4gJGDER1bCqI0kd2Jb">Get the toolkit</a></div></div></body></html>

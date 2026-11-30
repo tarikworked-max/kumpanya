@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Sync Multi-Channel Inventory and Prevent Stockouts for Etsy Sellers | Kumpanya Dijital</title><meta name="description" content="Managing multiple sales channels while selling handmade or small-batch products on Etsy can quickly lead to overselling, shipping delays, and unhappy custo"><style>:root{--bg:#f6f4ef;--fg:#1c2230;--muted:#5d6676;--card:#fff;--line:#e2ddd2;--accent:#c8661f}
+@media (prefers-color-scheme:dark){:root{--bg:#141a24;--fg:#e6ebf2;--muted:#93a0b4;--card:#1b2330;--line:#2f3b4e;--accent:#f2b84b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.7 system-ui,"Segoe UI",sans-serif}
+.w{max-width:720px;margin:0 auto;padding:32px max(16px,env(safe-area-inset-left)) 64px}a{color:var(--accent)}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.2}h2{margin-top:2em}p,li{color:var(--fg)}
+.cta{background:var(--card);border:1px solid var(--accent);border-radius:10px;padding:20px;margin:40px 0}
+.btn{display:inline-block;background:var(--accent);color:#fff;font-weight:700;padding:12px 22px;border-radius:8px;text-decoration:none}
+nav{font-size:14px;margin-bottom:24px}</style></head>
+<body><div class="w"><nav><a href="https://tarikworked-max.github.io/kumpanya/en/">Kumpanya Dijital</a> · <a href="https://tarikworked-max.github.io/kumpanya/en/blog/">Blog</a></nav><h1>How to Sync Multi-Channel Inventory and Prevent Stockouts for Etsy Sellers</h1>
+<p>Managing multiple sales channels while selling handmade or small-batch products on Etsy can quickly lead to overselling, shipping delays, and unhappy customers if inventory isn't meticulously tracked. When an item sells on your Shopify store or local market simultaneously with an Etsy order, a stockout triggers canceled orders, falling search rankings, and wasted administrative time. Relying on manual updates or expensive inventory SaaS platforms drains your working capital. This guide provides a practical, spreadsheet-driven framework to synchronize multi-channel inventory, calculate safety stock thresholds, and protect your profit margins using Excel or Google Sheets.</p>
+<h2>Setting Up Your Master Inventory Tracking Matrix</h2>
+<p>To prevent stockouts across Etsy, secondary marketplaces, and your own website, you need a centralized master spreadsheet. Every product variant must have a unique SKU and a real-time allocation formula that deducts sales instantly across all channels. Open a new spreadsheet and set up the following column structure from Column A to Column L:</p>
+<ul>
+<li><b>Column A:</b> SKU (`SKU-101`)</li>
+<li><b>Column B:</b> Product Name (`Handmade Ceramic Mug`)</li>
+<li><b>Column C:</b> Total Physical Stock (`50`)</li>
+<li><b>Column D:</b> Etsy Allocated Stock (`20`)</li>
+<li><b>Column E:</b> Secondary Channel Allocated Stock (`20`)</li>
+<li><b>Column F:</b> Safety Buffer Stock (`10`)</li>
+<li><b>Column G:</b> Total Committed Stock (`=SUM(D2:E2)`)</li>
+<li><b>Column H:</b> Available Free Stock (`=C2-G2`)</li>
+<li><b>Column I:</b> Reorder Point (`15`)</li>
+<li><b>Column J:</b> Reorder Status (`=IF(H2&lt;=I2, "REORDER NOW", "OK")`)</li>
+<li><b>Column K:</b> Unit Cost (`8.50`)</li>
+<li><b>Column L:</b> Total Inventory Value (`=C2*K2`)</li>
+</ul>
+<p>By establishing Column H (Available Free Stock) as your master availability metric, you ensure that no channel can sell units that are already allocated elsewhere.</p>
+<h2>Calculating Dynamic Reorder Points and Safety Stock</h2>
+<p>Stockouts usually happen because sellers reorder inventory only after shelves are completely empty. Because supplier lead times and Etsy sales velocity fluctuate, you must calculate a dynamic reorder point that accounts for daily demand and delivery delays. Use the following formula in Excel to calculate your reorder point:</p>
+<p>`Reorder Point = (Average Daily Sales × Supplier Lead Time in Days) + Safety Stock`</p>
+<p>In your spreadsheet, if your average daily sales for a popular mug is 3 units, your supplier lead time is 10 days, and your safety stock buffer is 10 units, your calculation looks like this:</p>
+<p>`= (3 * 10) + 10`</p>
+<p>This returns a reorder point of `40` units. When your Available Free Stock (Column H) drops to or below 40 units, your Reorder Status column immediately triggers a reordering flag, ensuring you never run out of stock during peak seasonal demand spikes.</p>
+<h2>Managing Multi-Channel Fulfillment Conflicts and Cost Allocation</h2>
+<p>When orders spike simultaneously across Etsy and other channels, fulfillment errors increase. Shipping delays resulting from inventory discrepancies cost money in expedited shipping fees, refunds, and lost customer lifetime value. To measure the financial impact of inventory errors, track your fulfillment discrepancy costs using a dedicated tracking log with these columns:</p>
+<ul>
+<li><b>Column A:</b> Order ID (`ORD-9901`)</li>
+<li><b>Column B:</b> Sales Channel (`Etsy`)</li>
+<li><b>Column C:</b> Original Item Cost (`12.00`)</li>
+<li><b>Column D:</b> Expedited Shipping Penalty (`15.00`)</li>
+<li><b>Column E:</b> Refund / Compensation Amount (`25.00`)</li>
+<li><b>Column F:</b> Total Stockout Loss (`=SUM(C2:E2)`)</li>
+</ul>
+<p>Tracking these losses in Excel helps you identify which products or channels experience the highest synchronization friction, allowing you to adjust your safety stock buffers (Column F in your master sheet) upward for high-velocity items.</p>
+<h2>Automated Inventory Reconciliation Workflow</h2>
+<p>Manual data entry mistakes are the primary cause of phantom inventory. To maintain 100% data integrity without paying for expensive multi-channel connector software, establish a strict daily reconciliation routine. At the end of each business day, compare your physical stock count against your spreadsheet using a variance formula:</p>
+<p>`Inventory Variance = Physical Count - Spreadsheet Recorded Stock`</p>
+<p>In Excel, input `=C2 - SUMIF(SalesLog!A:A, A2, SalesLog!B:B)` to automatically reconcile physical adjustments against recorded shipments. If the variance is negative, investigate whether unrecorded shrinkage, breakage, or return items caused the discrepancy. Addressing these variances daily prevents catastrophic fulfillment errors and protects your Etsy star seller status.</p>
+<div class="cta"><b>Small Business Toolkit (Excel + Google Sheets)</b><p>Inventory with reorder alerts, cash book, monthly profit report, customer credit and invoices in one file. Formulas ready. One-time $12, 14-day refund.</p><a class="btn" href="https://buy.polar.sh/polar_cl_zjN6m32WJdGnAhCaKmpDMih6c4gJGDER1bCqI0kd2Jb">Get the toolkit</a></div></div></body></html>

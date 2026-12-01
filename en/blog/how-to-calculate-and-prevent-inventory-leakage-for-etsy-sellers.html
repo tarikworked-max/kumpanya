@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Calculate and Prevent Inventory Leakage for Etsy Sellers | Kumpanya Dijital</title><meta name="description" content="Inventory leakage—unaccounted losses from damaged goods, shrinkage, miscounts, and unrecorded promotional samples—silently drains profit margins for Etsy s"><style>:root{--bg:#f6f4ef;--fg:#1c2230;--muted:#5d6676;--card:#fff;--line:#e2ddd2;--accent:#c8661f}
+@media (prefers-color-scheme:dark){:root{--bg:#141a24;--fg:#e6ebf2;--muted:#93a0b4;--card:#1b2330;--line:#2f3b4e;--accent:#f2b84b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.7 system-ui,"Segoe UI",sans-serif}
+.w{max-width:720px;margin:0 auto;padding:32px max(16px,env(safe-area-inset-left)) 64px}a{color:var(--accent)}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.2}h2{margin-top:2em}p,li{color:var(--fg)}
+.cta{background:var(--card);border:1px solid var(--accent);border-radius:10px;padding:20px;margin:40px 0}
+.btn{display:inline-block;background:var(--accent);color:#fff;font-weight:700;padding:12px 22px;border-radius:8px;text-decoration:none}
+nav{font-size:14px;margin-bottom:24px}</style></head>
+<body><div class="w"><nav><a href="https://tarikworked-max.github.io/kumpanya/en/">Kumpanya Dijital</a> · <a href="https://tarikworked-max.github.io/kumpanya/en/blog/">Blog</a></nav><h1>How to Calculate and Prevent Inventory Leakage for Etsy Sellers</h1>
+<p>Inventory leakage—unaccounted losses from damaged goods, shrinkage, miscounts, and unrecorded promotional samples—silently drains profit margins for Etsy sellers. When your physical stock does not match your digital inventory count, you over-forecast availability, risk stockouts, and miscalculate your cost of goods sold (COGS). This practical guide details how to build an inventory reconciliation model in Excel or Google Sheets to calculate, track, and eliminate inventory leakage permanently.</p>
+<h2>1. Setting Up Your Inventory Reconciliation Master Sheet</h2>
+<p>To track inventory leakage accurately, create a standardized master sheet in Excel. Set up your columns with precise cell references to automate variance calculations.</p>
+<ul>
+<li><b>Column A:</b> Item SKU (`=A2`)</li>
+<li><b>Column B:</b> Product Name (`=B2`)</li>
+<li><b>Column C:</b> Beginning Inventory Count (`=C2`)</li>
+<li><b>Column D:</b> Total Units Purchased / Produced (`=D2`)</li>
+<li><b>Column E:</b> Total Units Sold via Etsy (`=E2`)</li>
+<li><b>Column F:</b> Recorded Losses / Damaged Units (`=F2`)</li>
+<li><b>Column G:</b> Expected Ending Inventory (`=C2 + D2 - E2 - F2`)</li>
+<li><b>Column H:</b> Actual Physical Count (`=H2`)</li>
+<li><b>Column I:</b> Inventory Variance (`=H2 - G2`)</li>
+<li><b>Column J:</b> Unit Cost (`=J2`)</li>
+<li><b>Column K:</b> Financial Loss / Leakage Cost (`=ABS(I2) * J2`)</li>
+</ul>
+<p>Populate your data for a 30-day operating cycle. Ensure that every physical restock and verified customer return is logged immediately in Columns D and F to maintain baseline integrity.</p>
+<h2>2. Calculating Physical Variance and Financial Impact</h2>
+<p>Once your columns are configured, you must evaluate the scale of your inventory leakage. A negative variance in Column I indicates lost or unaccounted stock, while a positive variance points to unrecorded production yields or receiving errors.</p>
+<p>Apply this formula in Column I to track discrepancy units:</p>
+<p>`=H2 - (C2 + D2 - E2 - F2)`</p>
+<p>To calculate the exact dollar amount leaking out of your business, multiply the absolute variance by your unit cost in Column K:</p>
+<p>`=ABS(I2) * J2`</p>
+<p>For example, if SKU-104 has an expected ending inventory of 45 units (Column G) but a physical count reveals only 38 units (Column H), your variance is `-7` units. If your unit cost (Column J) is `12.50`, your total financial leakage for this single item is `7 *12.50 = $87.50`. Sum Column K using `=SUM(K2:K50)` to find your total monthly leakage cost.</p>
+<h2>3. Identifying the Root Causes of Stock Discrepancies</h2>
+<p>Inventory leakage on Etsy typically stems from four operational blind spots:</p>
+<ol>
+<li><b>Unlogged Cancellations and Refunds:</b> When an order is canceled or refunded, the physical item is often returned to stock without updating the digital inventory count in your spreadsheet or Etsy dashboard.</li>
+<li><b>Unrecorded Production Scrap:</b> For handmade items, material waste during assembly (e.g., ruined resin, broken ceramic, or flawed prints) is frequently discarded without being logged in Column F.</li>
+<li><b>Shipping and Packaging Errors:</b> Sending the wrong item or bundling extra freebies without tracking them as promotional expenses distorts your physical count.</li>
+<li><b>Supplier Short-Shipments:</b> Receiving fewer units from a wholesale supplier than stated on the invoice (failing to audit incoming shipments in Column D).</li>
+</ol>
+<h2>4. Implementing Corrective Action and Cycle Counting</h2>
+<p>Calculating leakage is only the first step; you must implement an operational workflow to stop the drain:</p>
+<ul>
+<li><b>Establish Weekly Cycle Counts:</b> Do not wait for annual audits. Divide your active SKU catalog into four groups and count one group every week. Adjust your beginning inventory baseline (Column C) accordingly.</li>
+<li><b>Enforce Return Protocols:</b> Create a dedicated physical bin for returned Etsy orders. Inspect items, update Column F (damaged) or Column D (restockable), and clear the bin every 48 hours.</li>
+<li><b>Operational Decision Rule:</b> If your total monthly inventory leakage (sum of Column K) exceeds 2% of your monthly gross revenue, pause bulk purchasing for high-waste SKUs and audit your fulfillment station workflow immediately.</li>
+</ul>
+<p>For Etsy sellers scaling past manual tracking, relying on disconnected spreadsheets can lead to syncing blind spots. If you require a fully automated system with pre-built formulas, real-time dashboard tracking, and integrated audit logs, our Small Business Toolkit provides a complete operational framework to protect your profit margins.</p>
+<div class="cta"><b>Small Business Toolkit (Excel + Google Sheets)</b><p>Inventory with reorder alerts, cash book, monthly profit report, customer credit and invoices in one file. Formulas ready. One-time $12, 14-day refund.</p><a class="btn" href="https://buy.polar.sh/polar_cl_zjN6m32WJdGnAhCaKmpDMih6c4gJGDER1bCqI0kd2Jb">Get the toolkit</a></div></div></body></html>

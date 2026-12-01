@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Calculate and Reconcile Multi-Currency Payouts for Etsy | Kumpanya Dijital</title><meta name="description" content="Managing an international Etsy shop often means receiving payouts in currencies different from your bank account's base currency. While global reach expand"><style>:root{--bg:#f6f4ef;--fg:#1c2230;--muted:#5d6676;--card:#fff;--line:#e2ddd2;--accent:#c8661f}
+@media (prefers-color-scheme:dark){:root{--bg:#141a24;--fg:#e6ebf2;--muted:#93a0b4;--card:#1b2330;--line:#2f3b4e;--accent:#f2b84b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.7 system-ui,"Segoe UI",sans-serif}
+.w{max-width:720px;margin:0 auto;padding:32px max(16px,env(safe-area-inset-left)) 64px}a{color:var(--accent)}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.2}h2{margin-top:2em}p,li{color:var(--fg)}
+.cta{background:var(--card);border:1px solid var(--accent);border-radius:10px;padding:20px;margin:40px 0}
+.btn{display:inline-block;background:var(--accent);color:#fff;font-weight:700;padding:12px 22px;border-radius:8px;text-decoration:none}
+nav{font-size:14px;margin-bottom:24px}</style></head>
+<body><div class="w"><nav><a href="https://tarikworked-max.github.io/kumpanya/en/">Kumpanya Dijital</a> · <a href="https://tarikworked-max.github.io/kumpanya/en/blog/">Blog</a></nav><h1>How to Calculate and Reconcile Multi-Currency Payouts for Etsy</h1>
+<p>Managing an international Etsy shop often means receiving payouts in currencies different from your bank account's base currency. While global reach expands your market, currency conversion fees, exchange rate markups, and delayed settlement dates create silent profit leaks. Many sellers notice discrepancies between their calculated item revenue and the actual cash arriving in their bank account. This guide provides an actionable framework and exact Excel formulas to reconcile multi-currency Etsy payouts, track foreign exchange (FX) losses, and protect your profit margins.</p>
+<h2>Understanding Etsy Currency Conversion Mechanics</h2>
+<p>When a buyer purchases an item in a currency different from your payment account currency, Etsy converts the funds using a retail exchange rate that typically includes a currency conversion fee (usually around 2.5%). If your bank account also requires a secondary conversion because the payout is sent in USD or EUR instead of your local currency (e.g., TRY, CAD, or AUD), you get hit twice.</p>
+<p>To audit your multi-currency cash flow accurately, you must pull your Etsy Payment Account CSV and analyze four core columns:</p>
+<ul>
+<li><b>Amount</b>: The sale or fee amount in the transaction currency.</li>
+<li><b>Fee</b>: Platform fees charged by Etsy.</li>
+<li><b>Currency</b>: The original currency of the transaction.</li>
+<li><b>Net</b>: The final amount credited to your payment account.</li>
+</ul>
+<h2>Step 1: Building the Multi-Currency Reconciliation Table in Excel</h2>
+<p>Set up your tracking spreadsheet with the following column structure in your primary working sheet:</p>
+<ul>
+<li><b>Column A</b>: Transaction ID</li>
+<li><b>Column B</b>: Sale Date</li>
+<li><b>Column C</b>: Transaction Currency (e.g., USD, EUR, GBP)</li>
+<li><b>Column D</b>: Gross Sale Amount (Foreign Currency)</li>
+<li><b>Column E</b>: Etsy Applied Exchange Rate</li>
+<li><b>Column F</b>: Converted Payout Amount in Shop Currency (F2 = D2 × E2)</li>
+<li><b>Column G</b>: Bank Deposit Amount (Actual Cash Received)</li>
+<li><b>Column H</b>: Hidden FX Loss / Variance (H2 = F2 - G2)</li>
+</ul>
+<h2>Step 2: Calculating Hidden Conversion Fees and FX Variance</h2>
+<p>To measure the exact financial impact of currency conversion friction, calculate the percentage variance between Etsy's recorded payout and your bank's clearing amount. Enter this formula into Column I to track the FX loss percentage:</p>
+<p>`=IF(F2&gt;0, (F2 - G2) / F2, 0)`</p>
+<p>If your variance consistently exceeds 2.5% to 4%, your intermediary bank or payment processor is adding an uncompetitive markup on top of Etsy's standard conversion fee. Consider routing payouts through specialized multi-currency business accounts that offer mid-market exchange rates.</p>
+<h2>Step 3: Automating Monthly FX Loss Audits</h2>
+<p>To summarize your total currency friction at the end of each month, use a monthly aggregation formula that sums all discrepancies:</p>
+<p>`=SUMIF(B2:B500, "&gt;=2023-10-01", H2:H500)`</p>
+<p>This total represents the exact capital lost to currency friction, allowing you to adjust your international pricing matrix by 3% to 5% on cross-border listings to offset conversion overhead without hurting your core domestic conversion rate.</p>
+<h2>Best Practices for Multi-Currency Etsy Sellers</h2>
+<ol>
+<li><b>Match Payout Currencies</b>: Whenever possible, align your Etsy payment account currency with a multi-currency digital business account that accepts native USD, EUR, and GBP without forced conversion.</li>
+<li><b>Monitor Exchange Rate Volatility</b>: Set a quarterly review cycle to update your base pricing if local currencies fluctuate by more than 7% against the US Dollar.</li>
+<li><b>Isolate Transaction Fees</b>: Never mix processing fees with conversion markups in your general ledger; keep distinct ledger rows for Etsy Payments fees versus bank-side inbound wire fees.</li>
+</ol>
+<div class="cta"><b>Small Business Toolkit (Excel + Google Sheets)</b><p>Inventory with reorder alerts, cash book, monthly profit report, customer credit and invoices in one file. Formulas ready. One-time $12, 14-day refund.</p><a class="btn" href="https://buy.polar.sh/polar_cl_zjN6m32WJdGnAhCaKmpDMih6c4gJGDER1bCqI0kd2Jb">Get the toolkit</a></div></div></body></html>

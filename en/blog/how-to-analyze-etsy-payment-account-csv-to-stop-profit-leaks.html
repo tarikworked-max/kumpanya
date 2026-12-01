@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Analyze Etsy Payment Account CSV to Stop Profit Leaks | Kumpanya Dijital</title><meta name="description" content="Many Etsy sellers operate in the dark, seeing 'Net Amount' but failing to reconcile the hidden fees, taxes, and shipping adjustments that erode margins. Th"><style>:root{--bg:#f6f4ef;--fg:#1c2230;--muted:#5d6676;--card:#fff;--line:#e2ddd2;--accent:#c8661f}
+@media (prefers-color-scheme:dark){:root{--bg:#141a24;--fg:#e6ebf2;--muted:#93a0b4;--card:#1b2330;--line:#2f3b4e;--accent:#f2b84b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.7 system-ui,"Segoe UI",sans-serif}
+.w{max-width:720px;margin:0 auto;padding:32px max(16px,env(safe-area-inset-left)) 64px}a{color:var(--accent)}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.2}h2{margin-top:2em}p,li{color:var(--fg)}
+.cta{background:var(--card);border:1px solid var(--accent);border-radius:10px;padding:20px;margin:40px 0}
+.btn{display:inline-block;background:var(--accent);color:#fff;font-weight:700;padding:12px 22px;border-radius:8px;text-decoration:none}
+nav{font-size:14px;margin-bottom:24px}</style></head>
+<body><div class="w"><nav><a href="https://tarikworked-max.github.io/kumpanya/en/">Kumpanya Dijital</a> · <a href="https://tarikworked-max.github.io/kumpanya/en/blog/">Blog</a></nav><h1>How to Analyze Etsy Payment Account CSV to Stop Profit Leaks</h1>
+<p>Many Etsy sellers operate in the dark, seeing 'Net Amount' but failing to reconcile the hidden fees, taxes, and shipping adjustments that erode margins. This guide provides a systematic engineering approach to auditing your Etsy finances using the Payment Account CSV.</p>
+<h2>Step 1: Data Normalization and Pivot Analysis</h2>
+<p>Download your monthly CSV from Shop Manager &gt; Finances &gt; Payment Account. To perform a true audit, do not rely on the 'Net' column alone.</p>
+<ul>
+<li><b>Setup:</b> Create a Pivot Table.</li>
+<li><b>Rows:</b> 'Type'.</li>
+<li><b>Values:</b> Sum of 'Amount', Sum of 'Fee', and Sum of 'Tax'.</li>
+<li><b>Why:</b> The 'Net' column is a summary. By separating these three, you can identify if a profit leak is originating from a high 'Fee' structure, unexpected 'Tax' deductions, or 'Amount' discrepancies.</li>
+</ul>
+<h2>Step 2: Shipping Variance Audit</h2>
+<p>Shipping is the most common hidden profit leak. Use this formula to see if you are subsidizing customer shipping:</p>
+<ul>
+<li><b>Formula:</b> `=SUMIF(Type, "Shipping", Amount) + SUMIF(Type, "Shipping Label", Amount)`</li>
+<li><b>Logic:</b> 'Shipping' (collected from customer) should ideally cover 'Shipping Label' (paid to carrier). Since 'Shipping Label' entries are negative in the CSV, this sum will show your actual shipping profit/loss. If the result is negative, your shipping profile is under-pricing your costs.</li>
+</ul>
+<h2>Step 3: Offsite Ads and Fee Reconciliation</h2>
+<ul>
+<li><b>Ad Fee Audit:</b> Create a helper column: `=IF(Type="Offsite Ads", Net * -1, 0)`. Sum this column. If this value exceeds 15% of your total 'Amount' for sales, your pricing strategy is likely not accounting for the variable ad fee.</li>
+<li><b>Refund Logic:</b> When filtering by 'Refund', ensure 'Fee' columns show a positive credit. If you see a $0 credit for a fee on a refunded item, you are missing an automated refund from Etsy.</li>
+</ul>
+<h2>Step 4: Profit Leak Check-list (Action Plan)</h2>
+<p>Use this table to audit your CSV monthly:</p>
+<p>| Leak Source | Column to Monitor | Action if Discrepancy Found |</p>
+<p>| :--- | :--- | :--- |</p>
+<p>| Shipping | Shipping + Shipping Label | Update Shipping Profile pricing |</p>
+<p>| Offsite Ads | Fee (Type: Offsite Ads) | Increase item price to cover 15% |</p>
+<p>| Tax Overpayment | Tax | Review IOSS settings |</p>
+<p>| Unclaimed Refunds | Fee | Contact Etsy Support for adjustment |</p>
+<h2>Step 5: Operational Tip - RGR Tracking</h2>
+<p>While RGR (Returned Goods Relief) is an operational process, tracking it within your CSV analysis is vital. Add a manual column 'Return Status'. When you process an international return, tag it 'RGR-Claimed'. This ensures that when you audit your monthly total, you subtract the tax provision for that sale, preventing you from overpaying VAT on returned items that never generated final revenue.</p>
+<div class="cta"><b>Small Business Toolkit (Excel + Google Sheets)</b><p>Inventory with reorder alerts, cash book, monthly profit report, customer credit and invoices in one file. Formulas ready. One-time $12, 14-day refund.</p><a class="btn" href="https://buy.polar.sh/polar_cl_zjN6m32WJdGnAhCaKmpDMih6c4gJGDER1bCqI0kd2Jb">Get the toolkit</a></div></div></body></html>

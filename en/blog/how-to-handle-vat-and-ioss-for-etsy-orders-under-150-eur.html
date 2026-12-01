@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Handle VAT and IOSS for Etsy Orders Under 150 EUR | Kumpanya Dijital</title><meta name="description" content="For orders under 150 EUR shipping to the EU, Etsy automatically collects and remits VAT at the point of sale. Many sellers mistakenly add an extra 'VAT mar"><style>:root{--bg:#f6f4ef;--fg:#1c2230;--muted:#5d6676;--card:#fff;--line:#e2ddd2;--accent:#c8661f}
+@media (prefers-color-scheme:dark){:root{--bg:#141a24;--fg:#e6ebf2;--muted:#93a0b4;--card:#1b2330;--line:#2f3b4e;--accent:#f2b84b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.7 system-ui,"Segoe UI",sans-serif}
+.w{max-width:720px;margin:0 auto;padding:32px max(16px,env(safe-area-inset-left)) 64px}a{color:var(--accent)}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.2}h2{margin-top:2em}p,li{color:var(--fg)}
+.cta{background:var(--card);border:1px solid var(--accent);border-radius:10px;padding:20px;margin:40px 0}
+.btn{display:inline-block;background:var(--accent);color:#fff;font-weight:700;padding:12px 22px;border-radius:8px;text-decoration:none}
+nav{font-size:14px;margin-bottom:24px}</style></head>
+<body><div class="w"><nav><a href="https://tarikworked-max.github.io/kumpanya/en/">Kumpanya Dijital</a> · <a href="https://tarikworked-max.github.io/kumpanya/en/blog/">Blog</a></nav><h1>How to Handle VAT and IOSS for Etsy Orders Under 150 EUR</h1>
+<h2>Why You Do Not Need to Charge VAT Manually</h2>
+<p>For orders under 150 EUR shipping to the EU, Etsy automatically collects and remits VAT at the point of sale. Many sellers mistakenly add an extra 'VAT markup' to their pricing, which results in double taxation for the buyer and potential order cancellations. Your primary responsibility is not collecting tax, but ensuring the IOSS information is correctly transmitted to your carrier.</p>
+<h2>The Technical Flow of IOSS Compliance</h2>
+<p>When an EU buyer purchases an item under 150 EUR:</p>
+<ol>
+<li>Etsy collects the VAT based on the destination country's rate.</li>
+<li>Etsy provides an IOSS number for that specific transaction.</li>
+<li>You must ensure your shipping label provider (e.g., Etsy Labels, Pirateship) receives this IOSS ID.</li>
+<li>If the IOSS ID is missing from the customs declaration, the carrier will treat the package as 'DDU' (Delivered Duty Unpaid), and the customer will be charged VAT plus a hefty handling fee by the local customs office.</li>
+</ol>
+<h2>Customs Declaration Checklist for Zero-Friction Delivery</h2>
+<p>To prevent your goods from being stuck in customs, follow these mandatory steps:</p>
+<ul>
+<li><b>Verify IOSS Data:</b> Ensure your shipping software is pulling the IOSS ID from Etsy's order data. Look for the 'IOSS' field in your shipping manifest.</li>
+<li><b>Electronic Data Interchange (EDI):</b> Most modern carriers use EDI to transmit customs data. Ensure your carrier is flagged as 'IOSS-ready' in your account settings.</li>
+<li><b>Physical Documentation:</b> Even with EDI, printing the IOSS ID on the customs form (CN22/CN23) is a safety net. If the ID is missing, the package risks being returned to sender.</li>
+</ul>
+<h2>Handling Orders Over 150 EUR: The Duty Threshold</h2>
+<p>For orders exceeding 150 EUR, IOSS does not apply. In these cases, the customer is liable for VAT and import duties upon arrival. To manage this:</p>
+<ul>
+<li><b>Clear Communication:</b> Use your shop policies to clearly state that customs duties are the responsibility of the buyer.</li>
+<li><b>DDP (Delivered Duty Paid) Strategy:</b> If you want to provide a premium experience, use a carrier service that allows you to pay the duties upfront. Use our 'Small Business Toolkit' to calculate the landed cost and adjust your pricing profiles to absorb or pass on these costs without eroding your net margin.</li>
+</ul>
+<h2>Operational Optimization with Excel</h2>
+<p>Tracking the difference between your net revenue and the total landed cost is essential. Use our 'Small Business Toolkit' to:</p>
+<ul>
+<li>Calculate your 'true' profit after accounting for cross-border shipping variances.</li>
+<li>Maintain an audit trail of your shipping labels versus Etsy's collected VAT data.</li>
+<li>Avoid the common trap of 'double-taxing' your EU customers while maintaining a healthy margin.</li>
+</ul>
+<p>Download the Small Business Toolkit to automate your cross-border pricing and compliance documentation today.</p>
+<div class="cta"><b>Small Business Toolkit (Excel + Google Sheets)</b><p>Inventory with reorder alerts, cash book, monthly profit report, customer credit and invoices in one file. Formulas ready. One-time $12, 14-day refund.</p><a class="btn" href="https://buy.polar.sh/polar_cl_zjN6m32WJdGnAhCaKmpDMih6c4gJGDER1bCqI0kd2Jb">Get the toolkit</a></div></div></body></html>

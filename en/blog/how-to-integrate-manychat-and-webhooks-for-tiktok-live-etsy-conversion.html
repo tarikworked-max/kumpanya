@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Integrate ManyChat and Webhooks for TikTok Live Etsy Conversion | Kumpanya Dijital</title><meta name="description" content="Converting live stream viewers into paying digital tool buyers requires removing friction between engagement and checkout. When hundreds of users interact "><style>:root{--bg:#f6f4ef;--fg:#1c2230;--muted:#5d6676;--card:#fff;--line:#e2ddd2;--accent:#c8661f}
+@media (prefers-color-scheme:dark){:root{--bg:#141a24;--fg:#e6ebf2;--muted:#93a0b4;--card:#1b2330;--line:#2f3b4e;--accent:#f2b84b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.7 system-ui,"Segoe UI",sans-serif}
+.w{max-width:720px;margin:0 auto;padding:32px max(16px,env(safe-area-inset-left)) 64px}a{color:var(--accent)}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.2}h2{margin-top:2em}p,li{color:var(--fg)}
+.cta{background:var(--card);border:1px solid var(--accent);border-radius:10px;padding:20px;margin:40px 0}
+.btn{display:inline-block;background:var(--accent);color:#fff;font-weight:700;padding:12px 22px;border-radius:8px;text-decoration:none}
+nav{font-size:14px;margin-bottom:24px}</style></head>
+<body><div class="w"><nav><a href="https://tarikworked-max.github.io/kumpanya/en/">Kumpanya Dijital</a> · <a href="https://tarikworked-max.github.io/kumpanya/en/blog/">Blog</a></nav><h1>How to Integrate ManyChat and Webhooks for TikTok Live Etsy Conversion</h1>
+<p>Converting live stream viewers into paying digital tool buyers requires removing friction between engagement and checkout. When hundreds of users interact with a TikTok Live game, manual chat moderation cannot capture high-intent leads. By combining ManyChat automation with webhook endpoints connected to Polar.sh, you can instantly deliver Etsy profit calculator links and digital toolkit checkout flows directly to interested viewers without manual intervention.</p>
+<h2>1. Setting Up the TikTok Live Trigger in ManyChat</h2>
+<p>To capture high-intent leads during a fast-paced TikTok Live game, you must configure automated keyword triggers within ManyChat. When a viewer comments a specific conversion keyword (such as "CALCULATOR" or "SHEETS") in the chat, the automation engine instantly fires a private Direct Message (DM).</p>
+<ul>
+<li>Step 1: Open ManyChat Dashboard and select your TikTok integration channel.</li>
+<li>Step 2: Create a new automation flow triggered by "User comments a specific keyword on Live".</li>
+<li>Step 3: Define exact matching keywords: `CALCULATOR`, `PROFIT`, `ETSY`. Avoid broad matches to prevent accidental triggers from spam comments.</li>
+<li>Step 4: Set a trigger cooldown of 60 seconds per user to comply with platform rate limits and prevent chat restriction penalties.</li>
+</ul>
+<h2>2. Configuring Webhook Payload and Data Transfer to Polar.sh</h2>
+<p>Once the user engages with the ManyChat flow and clicks the secure checkout link, customer intent data must be passed seamlessly to your payment processor. Setting up a webhook ensures that custom metadata (such as TikTok username, stream session ID, and product variant) is recorded alongside the transaction.</p>
+<ul>
+<li>Step 1: In your Polar.sh dashboard, navigate to Developer Settings and generate a secure Webhook URL.</li>
+<li>Step 2: In ManyChat (or your intermediary automation node like Make/Zapier), configure an HTTP POST request targeting your Polar.sh webhook endpoint.</li>
+<li>Step 3: Include the required JSON payload structure to track accurate conversion attribution:</li>
+</ul>
+<p>```json</p>
+<p>{</p>
+<p>"event": "checkout.initiated",</p>
+<p>"data": {</p>
+<p>"customer_tiktok_handle": "@seller_example",</p>
+<p>"product_id": "etsy_profit_calculator_v4",</p>
+<p>"amount": 12.00,</p>
+<p>"currency": "USD",</p>
+<p>"source": "tiktok_live_game_stream"</p>
+<p>}</p>
+<p>}</p>
+<p>```</p>
+<ul>
+<li>Step 4: Verify payload delivery by testing a sandbox transaction. Ensure response status returns `200 OK` before launching live traffic.</li>
+</ul>
+<h2>3. Designing the 30-Second In-Stream Call-to-Action (CTA) Flow</h2>
+<p>Live stream viewers have an average attention span of under 45 seconds. Your on-screen presentation and verbal call to action must guide them from game participation to tool acquisition instantly.</p>
+<ul>
+<li>Visual Placement: Position a clean QR code in the top-right corner of your broadcast overlay where game action does not obstruct it. The QR code must be at least 300x300 pixels with a contrast ratio exceeding 80% to guarantee a 95%+ scan success rate.</li>
+<li>Verbal Hook: Every 15 minutes during peak concurrency, announce: "If you are managing an Etsy shop and tired of manual profit leaks, type CALCULATOR in the chat right now to get our exact Excel toolkit link instantly in your DMs."</li>
+<li>Friction Reduction: Never ask viewers to visit an external browser manually. Direct DM delivery through ManyChat eliminates typing errors and drop-offs.</li>
+</ul>
+<h2>4. Measuring Conversion Funnel Metrics and ROI</h2>
+<p>To ensure your TikTok Live traffic acquisition strategy remains profitable, track each stage of the funnel rigorously using a standard conversion matrix based on 5,000 live stream viewers:</p>
+<ul>
+<li>Stage 1 - Live Stream Viewers: 5,000 total unique viewers reached during a 2-hour session.</li>
+<li>Stage 2 - Chat Keyword Engagement: 10% conversion rate resulting in 500 engaged leads commenting the trigger word.</li>
+<li>Stage 3 - ManyChat DM Click-Through: 40% of engaged leads clicking the secure checkout link (200 clicks).</li>
+<li>Stage 4 - Checkout Completion: 15% conversion rate on the landing page resulting in 30 completed sales of the 12 toolkit.</li>
+<li>Total Session Revenue: 30 sales x12 = $360 gross revenue generated from a single live stream session without paid advertising costs.</li>
+</ul>
+<div class="cta"><b>Small Business Toolkit (Excel + Google Sheets)</b><p>Inventory with reorder alerts, cash book, monthly profit report, customer credit and invoices in one file. Formulas ready. One-time $12, 14-day refund.</p><a class="btn" href="https://buy.polar.sh/polar_cl_zjN6m32WJdGnAhCaKmpDMih6c4gJGDER1bCqI0kd2Jb">Get the toolkit</a></div></div></body></html>

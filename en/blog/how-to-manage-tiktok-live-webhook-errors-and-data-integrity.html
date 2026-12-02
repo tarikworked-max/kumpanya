@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Manage TikTok Live Webhook Errors and Data Integrity | Kumpanya Dijital</title><meta name="description" content="In high-traffic TikTok Live sessions, your integration must handle thousands of events per minute. A lost webhook event—whether from a TikTok Live gift tri"><style>:root{--bg:#f6f4ef;--fg:#1c2230;--muted:#5d6676;--card:#fff;--line:#e2ddd2;--accent:#c8661f}
+@media (prefers-color-scheme:dark){:root{--bg:#141a24;--fg:#e6ebf2;--muted:#93a0b4;--card:#1b2330;--line:#2f3b4e;--accent:#f2b84b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.7 system-ui,"Segoe UI",sans-serif}
+.w{max-width:720px;margin:0 auto;padding:32px max(16px,env(safe-area-inset-left)) 64px}a{color:var(--accent)}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.2}h2{margin-top:2em}p,li{color:var(--fg)}
+.cta{background:var(--card);border:1px solid var(--accent);border-radius:10px;padding:20px;margin:40px 0}
+.btn{display:inline-block;background:var(--accent);color:#fff;font-weight:700;padding:12px 22px;border-radius:8px;text-decoration:none}
+nav{font-size:14px;margin-bottom:24px}</style></head>
+<body><div class="w"><nav><a href="https://tarikworked-max.github.io/kumpanya/en/">Kumpanya Dijital</a> · <a href="https://tarikworked-max.github.io/kumpanya/en/blog/">Blog</a></nav><h1>How to Manage TikTok Live Webhook Errors and Data Integrity</h1>
+<h2>Introduction: The Reliability Gap</h2>
+<p>In high-traffic TikTok Live sessions, your integration must handle thousands of events per minute. A lost webhook event—whether from a TikTok Live gift trigger or a Polar.sh checkout confirmation—means a lost sale. This guide provides a robust framework to ensure zero-data loss.</p>
+<h2>1. Webhook Signature Verification (HMAC)</h2>
+<p>To prevent unauthorized access, you must verify the authenticity of every incoming payload. Never process a webhook without validating the HMAC signature.</p>
+<p>```python</p>
+<p>import hmac, hashlib</p>
+<p>def verify_signature(payload_body, secret_key, header_signature):</p>
+<p># Calculate HMAC-SHA256 signature</p>
+<p>digest = hmac.new(secret_key.encode(), payload_body, hashlib.sha256).hexdigest()</p>
+<p># Compare with header signature using constant-time comparison</p>
+<p>return hmac.compare_digest(digest, header_signature)</p>
+<p>```</p>
+<h2>2. Error Categorization &amp; Handling Strategy</h2>
+<p>Handling errors requires a classification system to prevent log bloat and ensure server stability.</p>
+<p>| Error Code | Category | Strategic Action |</p>
+<p>| :--- | :--- | :--- |</p>
+<p>| 4xx (400, 401, 403) | Logic/Auth Error | Log to 'Errors' Data Store; Alert Admin; Stop retries. |</p>
+<p>| 429 (Too Many) | Rate Limit | Pause processing for 60 seconds; log event for later retry. |</p>
+<p>| 5xx (500, 503) | Server Issue | Implement Exponential Backoff (Max 5 attempts). |</p>
+<h3>Exponential Backoff Algorithm (Pseudo-code)</h3>
+<p>```javascript</p>
+<p>let attempt = 0;</p>
+<p>const maxRetries = 5;</p>
+<p>while (attempt &lt; maxRetries) {</p>
+<p>try {</p>
+<p>await processWebhook(payload);</p>
+<p>break;</p>
+<p>} catch (error) {</p>
+<p>attempt++;</p>
+<p>let delay = Math.pow(2, attempt) * 1000; // 2s, 4s, 8s, 16s, 32s</p>
+<p>await sleep(delay);</p>
+<p>}</p>
+<p>}</p>
+<p>```</p>
+<h2>3. Designing a Resilient Make.com Workflow</h2>
+<p>Avoid generic setups. Use this specific modular architecture for your Make.com scenarios:</p>
+<ol>
+<li><b>Webhook Module:</b> Receives the raw JSON payload.</li>
+<li><b>Data Store (Add Record):</b> Immediately store the raw JSON in a 'Pending' Data Store before any processing. This ensures you have a backup if the scenario crashes.</li>
+<li><b>Router Module:</b></li>
+</ol>
+<ul>
+<li><i>Route A:</i> Validate HMAC (If fail, move to 'Error' Data Store).</li>
+<li><i>Route B:</i> Execute Business Logic (e.g., Polar.sh Checkout creation).</li>
+</ul>
+<ol>
+<li><b>Error Handler (Directives):</b> Use the 'Ignore' directive for 4xx errors, but use the 'Retry' directive with a 15-second delay for 5xx errors.</li>
+</ol>
+<h2>4. Real-World ROI: Protection of Revenue</h2>
+<p>Assume 1,000 live viewers, 2% conversion (29 product) =580 revenue per stream.</p>
+<ul>
+<li><b>Without Error Handling:</b> A 5% failure rate in webhook processing leads to a loss of 29 per stream. Over 20 streams, you lose580—an entire month's worth of products.</li>
+<li><b>With Error Handling:</b> By capturing failures in a 'Dead Letter Queue' (Data Store) and triggering a manual retry, you recover 99%+ of lost sales, directly increasing your bottom line by $580+ per month.</li>
+</ul>
+<div class="cta"><b>Small Business Toolkit (Excel + Google Sheets)</b><p>Inventory with reorder alerts, cash book, monthly profit report, customer credit and invoices in one file. Formulas ready. One-time $12, 14-day refund.</p><a class="btn" href="https://buy.polar.sh/polar_cl_zjN6m32WJdGnAhCaKmpDMih6c4gJGDER1bCqI0kd2Jb">Get the toolkit</a></div></div></body></html>

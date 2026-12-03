@@ -1,0 +1,146 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Manage High Volume TikTok Live Webhooks with Rate Limiting and Queues | Kumpanya Dijital</title><meta name="description" content="Handling high-frequency incoming webhooks from TikTok Live games and payment platforms like Polar.sh requires robust architecture. When a viral stream hits"><style>:root{--bg:#f6f4ef;--fg:#1c2230;--muted:#5d6676;--card:#fff;--line:#e2ddd2;--accent:#c8661f}
+@media (prefers-color-scheme:dark){:root{--bg:#141a24;--fg:#e6ebf2;--muted:#93a0b4;--card:#1b2330;--line:#2f3b4e;--accent:#f2b84b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.7 system-ui,"Segoe UI",sans-serif}
+.w{max-width:720px;margin:0 auto;padding:32px max(16px,env(safe-area-inset-left)) 64px}a{color:var(--accent)}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.2}h2{margin-top:2em}p,li{color:var(--fg)}
+.cta{background:var(--card);border:1px solid var(--accent);border-radius:10px;padding:20px;margin:40px 0}
+.btn{display:inline-block;background:var(--accent);color:#fff;font-weight:700;padding:12px 22px;border-radius:8px;text-decoration:none}
+nav{font-size:14px;margin-bottom:24px}</style></head>
+<body><div class="w"><nav><a href="https://tarikworked-max.github.io/kumpanya/en/">Kumpanya Dijital</a> · <a href="https://tarikworked-max.github.io/kumpanya/en/blog/">Blog</a></nav><h1>How to Manage High Volume TikTok Live Webhooks with Rate Limiting and Queues</h1>
+<p>Handling high-frequency incoming webhooks from TikTok Live games and payment platforms like Polar.sh requires robust architecture. When a viral stream hits tens of thousands of concurrent viewers, incoming webhooks can spike instantly, overwhelming your server and triggering HTTP 429 Too Many Requests or HTTP 504 Gateway Timeout errors. This guide details how to implement an efficient rate-limiting and queueing system using Node.js, Redis, and BullMQ to ensure zero data loss and flawless order fulfillment.</p>
+<h2>The Architecture of High-Volume Webhook Ingestion</h2>
+<p>Directly processing incoming webhooks inside your HTTP request handler is a critical bottleneck. If your database takes 150ms to insert an order record and TikTok or Polar.sh sends 50 requests per second, your server threads will exhaust immediately.</p>
+<p>The solution is a decoupling pattern: ingest the webhook instantly, push the payload into a Redis-backed queue, return an immediate `HTTP 200 OK` response to the webhook sender, and process the jobs asynchronously with controlled concurrency.</p>
+<h3>Webhook Ingestion Controller (Node.js &amp; Express)</h3>
+<p>```javascript</p>
+<p>const express = require('express');</p>
+<p>const { Queue } = require('bullmq');</p>
+<p>const crypto = require('crypto');</p>
+<p>const app = express();</p>
+<p>app.use(express.json());</p>
+<p>const webhookQueue = new Queue('webhook-processing', {</p>
+<p>connection: {</p>
+<p>host: process.env.REDIS_HOST || '127.0.0.1',</p>
+<p>port: process.env.REDIS_PORT || 6379</p>
+<p>}</p>
+<p>});</p>
+<p>app.post('/webhook/tictok-polar', async (req, res) =&gt; {</p>
+<p>const signature = req.headers['webhook-signature'];</p>
+<p>const rawPayload = JSON.stringify(req.body);</p>
+<p>// Verify signature</p>
+<p>const secret = process.env.WEBHOOK_SECRET;</p>
+<p>const hash = crypto.createHmac('sha256', secret).update(rawPayload).digest('hex');</p>
+<p>if (!signature || signature !== hash) {</p>
+<p>return res.status(401).json({ error: 'Invalid signature' });</p>
+<p>}</p>
+<p>try {</p>
+<p>// Push to Redis queue immediately</p>
+<p>await webhookQueue.add('process-order', {</p>
+<p>eventId: req.body.event_id,</p>
+<p>eventType: req.body.type,</p>
+<p>data: req.body.data,</p>
+<p>timestamp: Date.now()</p>
+<p>}, {</p>
+<p>attempts: 5,</p>
+<p>backoff: {</p>
+<p>type: 'exponential',</p>
+<p>delay: 3000</p>
+<p>},</p>
+<p>removeOnComplete: true</p>
+<p>});</p>
+<p>// Acknowledge receipt instantly to prevent timeout</p>
+<p>return res.status(200).json({ status: 'queued', event_id: req.body.event_id });</p>
+<p>} catch (error) {</p>
+<p>console.error('Queue insertion error:', error);</p>
+<p>return res.status(500).json({ error: 'Internal server error' });</p>
+<p>});</p>
+<p>});</p>
+<p>app.listen(3000, () =&gt; console.log('Webhook ingestion service running on port 3000'));</p>
+<p>```</p>
+<h2>Implementing Rate Limiting and Concurrency Control with BullMQ</h2>
+<p>When processing queued jobs, hitting your database or external APIs (like sending license keys or updating spreadsheet inventories) without limits can lead to database connection pool exhaustion. BullMQ allows you to define worker concurrency and strict rate limits.</p>
+<h3>Worker Implementation with Rate Limiting</h3>
+<p>```javascript</p>
+<p>const { Worker } = require('bullmq');</p>
+<p>const { Pool } = require('pg');</p>
+<p>const pool = new Pool({</p>
+<p>connectionString: process.env.DATABASE_URL</p>
+<p>});</p>
+<p>const worker = new Worker('webhook-processing', async (job) =&gt; {</p>
+<p>const { eventId, eventType, data } = job.data;</p>
+<p>const client = await pool.connect();</p>
+<p>try {</p>
+<p>await client.query('BEGIN');</p>
+<p>// Check idempotency</p>
+<p>const existing = await client.query('SELECT event_id FROM processed_webhooks WHERE event_id = 1', [eventId]);</p>
+<p>if (existing.rows.length &gt; 0)</p>
+<p>await client.query('COMMIT');</p>
+<p>console.log(`Duplicate event skipped:{eventId}`);</p>
+<p>return { status: 'skipped', reason: 'duplicate' };</p>
+<p>}</p>
+<p>// Process event based on type</p>
+<p>if (eventType === 'order.created') {</p>
+<p>const { customer_email, product_id, amount } = data;</p>
+<p>// Insert order and generate license key</p>
+<p>await client.query(</p>
+<p>'INSERT INTO orders (event_id, customer_email, product_id, amount, status) VALUES (1,2, 3,4, 5)',</p>
+<p>[eventId, customer_email, product_id, amount, 'completed']</p>
+<p>);</p>
+<p>// Record processed event</p>
+<p>await client.query('INSERT INTO processed_webhooks (event_id) VALUES (1)', [eventId]);</p>
+<p>await client.query('COMMIT');</p>
+<p>return { status: 'success', eventId };</p>
+<p>} catch (error) {</p>
+<p>await client.query('ROLLBACK');</p>
+<p>if (error.code === '23505') {</p>
+<p>// Unique violation caught safely</p>
+<p>console.log(`Idempotency race condition caught for event: eventId`);</p>
+<p>return  status: 'skipped', reason: 'concurrent_duplicate' ;</p>
+<p>throw error; // Triggers BullMQ retry with exponential backoff</p>
+<p>finally</p>
+<p>client.release();</p>
+<p>,</p>
+<p>connection:</p>
+<p>host: '127.0.0.1',</p>
+<p>port: 6379</p>
+<p>,</p>
+<p>concurrency: 10, // Process 10 jobs concurrently</p>
+<p>limiter:</p>
+<p>max: 50,      // Max 50 jobs</p>
+<p>duration: 1000 // Per 1 second</p>
+<p>);</p>
+<p>worker.on('completed', (job) =&gt;</p>
+<p>console.log(`Job{job.id} completed successfully.`);</p>
+<p>});</p>
+<p>worker.on('failed', (job, err) =&gt; {</p>
+<p>console.error(`Job job.id failed with error:{err.message}`);</p>
+<p>});</p>
+<p>```</p>
+<h2>Database Schema and Indexing for High-Throughput Webhooks</h2>
+<p>To ensure that your idempotency checks and order insertions remain instantaneous even when handling millions of events, your PostgreSQL database must be properly indexed.</p>
+<p>```sql</p>
+<p>CREATE TABLE processed_webhooks (</p>
+<p>event_id VARCHAR(255) PRIMARY KEY,</p>
+<p>processed_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP</p>
+<p>);</p>
+<p>CREATE TABLE orders (</p>
+<p>id SERIAL PRIMARY KEY,</p>
+<p>event_id VARCHAR(255) UNIQUE NOT NULL,</p>
+<p>customer_email VARCHAR(255) NOT NULL,</p>
+<p>product_id VARCHAR(100) NOT NULL,</p>
+<p>amount DECIMAL(10, 2) NOT NULL,</p>
+<p>status VARCHAR(50) NOT NULL,</p>
+<p>created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP</p>
+<p>);</p>
+<p>CREATE INDEX idx_orders_customer_email ON orders(customer_email);</p>
+<p>```</p>
+<h2>Monitoring and Alerting Metrics</h2>
+<p>When scaling webhook processing for TikTok Live traffic, you must track specific operational metrics to detect bottlenecks early:</p>
+<ol>
+<li><b>Queue Lag (Waiting Jobs):</b> If the number of waiting jobs in BullMQ starts increasing persistently, your worker concurrency is too low or your database is bottlenecked.</li>
+<li><b>Job Failure Rate:</b> Track the percentage of failed jobs after max retries. High failure rates indicate payload schema changes or downstream API downtime.</li>
+<li><b>HTTP Ingestion Latency:</b> Your Express webhook endpoint should consistently respond in under 50 milliseconds. If latency spikes, investigate Redis connection pooling.</li>
+</ol>
+<p>By implementing this asynchronous queueing and rate-limiting pattern, your small business or digital toolkit store can effortlessly scale to handle viral TikTok Live game traffic without losing a single transaction or crashing your checkout infrastructure.</p>
+<div class="cta"><b>Small Business Toolkit (Excel + Google Sheets)</b><p>Inventory with reorder alerts, cash book, monthly profit report, customer credit and invoices in one file. Formulas ready. One-time $12, 14-day refund.</p><a class="btn" href="https://buy.polar.sh/polar_cl_zjN6m32WJdGnAhCaKmpDMih6c4gJGDER1bCqI0kd2Jb">Get the toolkit</a></div></div></body></html>

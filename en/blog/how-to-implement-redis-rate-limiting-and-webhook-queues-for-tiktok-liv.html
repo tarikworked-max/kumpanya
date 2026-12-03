@@ -1,0 +1,89 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Implement Redis Rate Limiting and Webhook Queues for TikTok Live and Polar.sh Integration | Kumpanya Dijital</title><meta name="description" content="Handling high-frequency webhook events from TikTok Live games while seamlessly triggering Polar.sh digital toolkit checkouts requires robust infrastructure"><style>:root{--bg:#f6f4ef;--fg:#1c2230;--muted:#5d6676;--card:#fff;--line:#e2ddd2;--accent:#c8661f}
+@media (prefers-color-scheme:dark){:root{--bg:#141a24;--fg:#e6ebf2;--muted:#93a0b4;--card:#1b2330;--line:#2f3b4e;--accent:#f2b84b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.7 system-ui,"Segoe UI",sans-serif}
+.w{max-width:720px;margin:0 auto;padding:32px max(16px,env(safe-area-inset-left)) 64px}a{color:var(--accent)}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.2}h2{margin-top:2em}p,li{color:var(--fg)}
+.cta{background:var(--card);border:1px solid var(--accent);border-radius:10px;padding:20px;margin:40px 0}
+.btn{display:inline-block;background:var(--accent);color:#fff;font-weight:700;padding:12px 22px;border-radius:8px;text-decoration:none}
+nav{font-size:14px;margin-bottom:24px}</style></head>
+<body><div class="w"><nav><a href="https://tarikworked-max.github.io/kumpanya/en/">Kumpanya Dijital</a> · <a href="https://tarikworked-max.github.io/kumpanya/en/blog/">Blog</a></nav><h1>How to Implement Redis Rate Limiting and Webhook Queues for TikTok Live and Polar.sh Integration</h1>
+<p>Handling high-frequency webhook events from TikTok Live games while seamlessly triggering Polar.sh digital toolkit checkouts requires robust infrastructure. Without proper rate limiting and asynchronous queue processing, sudden spikes in viewer interaction can overwhelm your backend, leading to dropped payment triggers and lost revenue. This guide details how to implement Redis-based rate limiting and queue management to ensure 100% reliable webhook delivery.</p>
+<h2>1. Architecture Overview: Decoupling Webhook Ingestion from Processing</h2>
+<p>When thousands of TikTok Live viewers trigger game events simultaneously, your HTTP endpoint must respond instantly (within 200ms) to prevent timeouts. The optimal approach is to ingest the raw payload, verify its signature, push it to a Redis queue (`LPUSH`), and return a `200 OK` immediately.</p>
+<p>A worker process then consumes the queue (`BRPOP`), verifies idempotency, and securely calls the Polar.sh API or provisions the toolkit.</p>
+<p>```</p>
+<p>TikTok Live Webhook -&gt; Express.js Ingestion Endpoint -&gt; Redis Queue -&gt; Background Worker -&gt; Polar.sh / Database</p>
+<p>```</p>
+<h2>2. Setting Up Redis Rate Limiting for Webhook Endpoints</h2>
+<p>To protect your server from denial-of-service or accidental webhook floods during viral live streams, implement a sliding window rate limiter using Redis and Lua scripting.</p>
+<p>```javascript</p>
+<p>const Redis = require('ioredis');</p>
+<p>const redis = new Redis(process.env.REDIS_URL);</p>
+<p>const RATE_LIMIT_WINDOW = 60; // seconds</p>
+<p>const MAX_REQUESTS_PER_WINDOW = 1000;</p>
+<p>async function checkRateLimit(ip) {</p>
+<p>const currentKey = `ratelimit:ip:{Math.floor(Date.now() / 1000 / RATE_LIMIT_WINDOW)}`;</p>
+<p>const requests = await redis.incr(currentKey);</p>
+<p>if (requests === 1) {</p>
+<p>await redis.expire(currentKey, RATE_LIMIT_WINDOW);</p>
+<p>}</p>
+<p>if (requests &gt; MAX_REQUESTS_PER_WINDOW) {</p>
+<p>throw new Error('Rate limit exceeded');</p>
+<p>}</p>
+<p>return true;</p>
+<p>}</p>
+<p>```</p>
+<h2>3. Implementing Asynchronous Webhook Queues with Redis</h2>
+<p>Once the request passes rate limiting and HMAC signature verification, push the payload into a durable Redis list for background processing.</p>
+<p>```javascript</p>
+<p>async function enqueueWebhook(eventData) {</p>
+<p>const queuePayload = JSON.stringify({</p>
+<p>eventId: eventData.event_id,</p>
+<p>timestamp: Date.now(),</p>
+<p>payload: eventData</p>
+<p>});</p>
+<p>await redis.lpush('webhook:queue', queuePayload);</p>
+<p>}</p>
+<p>```</p>
+<h2>4. Consumer Worker and Idempotency Enforcement</h2>
+<p>Background workers pull items from the Redis queue and process them against your PostgreSQL database, enforcing strict idempotency using a unique constraint on `event_id`.</p>
+<p>```javascript</p>
+<p>const { Pool } = require('pg');</p>
+<p>const pool = new Pool({ connectionString: process.env.DATABASE_URL });</p>
+<p>async function processQueue() {</p>
+<p>while (true) {</p>
+<p>try {</p>
+<p>const result = await redis.brpop('webhook:queue', 0);</p>
+<p>const job = JSON.parse(result[1]);</p>
+<p>// Enforce idempotency in database</p>
+<p>const query = `</p>
+<p>INSERT INTO processed_webhooks (event_id, payload, created_at)</p>
+<p>VALUES (1,2, NOW())</p>
+<p>ON CONFLICT (event_id) DO NOTHING</p>
+<p>RETURNING event_id;</p>
+<p>`;</p>
+<p>const dbResult = await pool.query(query, [job.eventId, job.payload]);</p>
+<p>if (dbResult.rowCount === 0) {</p>
+<p>console.warn(`Duplicate event ignored: job.eventId`);</p>
+<p>continue;</p>
+<p>// Proceed with Polar.sh toolkit fulfillment</p>
+<p>await fulfillToolkitOrder(job.payload);</p>
+<p>catch (err)</p>
+<p>console.error('Queue processing error:', err.message);</p>
+<p>async function fulfillToolkitOrder(payload)</p>
+<p>// Integration logic for Polar.sh checkout session &amp; license generation</p>
+<p>console.log(`Fulfilling order for viewer:{payload.viewer_id}`);</p>
+<p>}</p>
+<p>// Start consumer</p>
+<p>processQueue();</p>
+<p>```</p>
+<h2>5. Monitoring and KPI Metrics</h2>
+<p>To ensure your webhook pipeline operates at peak efficiency during high-traffic TikTok Live sessions, monitor these core metrics:</p>
+<ul>
+<li><b>Queue Latency</b>: Time elapsed from `LPUSH` to successful processing (`BRPOP` execution time).</li>
+<li><b>Drop Rate</b>: Percentage of requests rejected due to rate limiting (target: &lt; 0.1%).</li>
+<li><b>Database Conflict Rate</b>: Frequency of duplicate `event_id` catches (indicates TikTok retry behavior).</li>
+</ul>
+<p>By combining Redis rate limiting, asynchronous queues, and database-level idempotency, your platform will effortlessly scale to handle massive TikTok Live game traffic while securing every Polar.sh conversion.</p>
+<div class="cta"><b>Small Business Toolkit (Excel + Google Sheets)</b><p>Inventory with reorder alerts, cash book, monthly profit report, customer credit and invoices in one file. Formulas ready. One-time $12, 14-day refund.</p><a class="btn" href="https://buy.polar.sh/polar_cl_zjN6m32WJdGnAhCaKmpDMih6c4gJGDER1bCqI0kd2Jb">Get the toolkit</a></div></div></body></html>

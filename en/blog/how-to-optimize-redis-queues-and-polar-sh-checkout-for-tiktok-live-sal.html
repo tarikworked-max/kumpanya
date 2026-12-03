@@ -1,0 +1,124 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Optimize Redis Queues and Polar.sh Checkout for TikTok Live Sales | Kumpanya Dijital</title><meta name="description" content="Handling high-volume traffic spikes from TikTok Live games requires an asynchronous architecture that decouples webhook ingestion from heavy database and c"><style>:root{--bg:#f6f4ef;--fg:#1c2230;--muted:#5d6676;--card:#fff;--line:#e2ddd2;--accent:#c8661f}
+@media (prefers-color-scheme:dark){:root{--bg:#141a24;--fg:#e6ebf2;--muted:#93a0b4;--card:#1b2330;--line:#2f3b4e;--accent:#f2b84b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.7 system-ui,"Segoe UI",sans-serif}
+.w{max-width:720px;margin:0 auto;padding:32px max(16px,env(safe-area-inset-left)) 64px}a{color:var(--accent)}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.2}h2{margin-top:2em}p,li{color:var(--fg)}
+.cta{background:var(--card);border:1px solid var(--accent);border-radius:10px;padding:20px;margin:40px 0}
+.btn{display:inline-block;background:var(--accent);color:#fff;font-weight:700;padding:12px 22px;border-radius:8px;text-decoration:none}
+nav{font-size:14px;margin-bottom:24px}</style></head>
+<body><div class="w"><nav><a href="https://tarikworked-max.github.io/kumpanya/en/">Kumpanya Dijital</a> · <a href="https://tarikworked-max.github.io/kumpanya/en/blog/">Blog</a></nav><h1>How to Optimize Redis Queues and Polar.sh Checkout for TikTok Live Sales</h1>
+<p>Handling high-volume traffic spikes from TikTok Live games requires an asynchronous architecture that decouples webhook ingestion from heavy database and checkout fulfillment operations. In this guide, we explore how to implement a production-grade Redis queue combined with Polar.sh webhook events to maximize digital product sales without dropping requests.</p>
+<h2>Architecture Overview: Ingestion vs. Processing</h2>
+<p>When thousands of viewers trigger game events simultaneously, synchronous webhook processing will lead to socket timeouts, rate-limiting errors from Polar.sh, and lost sales. The solution is a two-tier architecture:</p>
+<ol>
+<li><b>Ingestion Worker</b>: A lightweight Express.js endpoint that receives the webhook payload, verifies the cryptographic signature, and immediately pushes the payload into a Redis BullMQ queue before returning a `200 OK` response.</li>
+<li><b>Background Worker</b>: Dedicated worker processes that pull jobs from the Redis queue, handle database persistence with idempotency checks, and trigger license key generation.</li>
+</ol>
+<h2>Step 1: Express.js Ingestion Endpoint with Signature Verification</h2>
+<p>Below is a complete, production-ready ingestion server using raw body parsing to ensure HMAC signature validation succeeds:</p>
+<p>```javascript</p>
+<p>const express = require('express');</p>
+<p>const crypto = require('crypto');</p>
+<p>const { Queue } = require('bullmq');</p>
+<p>const app = express();</p>
+<p>const webhookQueue = new Queue('polar-webhook-queue', { connection: { host: 'localhost', port: 6379 } });</p>
+<p>// Capture raw body for HMAC verification</p>
+<p>app.use(express.json({</p>
+<p>verify: (req, res, buf) =&gt; {</p>
+<p>req.rawBody = buf;</p>
+<p>}</p>
+<p>}));</p>
+<p>const WEBHOOK_SECRET = process.env.POLAR_WEBHOOK_SECRET || 'whsec_test_secret';</p>
+<p>app.post('/api/webhook/polar', async (req, res) =&gt; {</p>
+<p>const signature = req.headers['polar-signature'];</p>
+<p>if (!signature) {</p>
+<p>return res.status(401).json({ error: 'Missing webhook signature' });</p>
+<p>}</p>
+<p>const hmac = crypto.createHmac('sha256', WEBHOOK_SECRET);</p>
+<p>const digest = hmac.update(req.rawBody).digest('hex');</p>
+<p>if (!crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(digest))) {</p>
+<p>return res.status(403).json({ error: 'Invalid webhook signature' });</p>
+<p>}</p>
+<p>const event = req.body;</p>
+<p>try {</p>
+<p>// Push to Redis queue immediately for fast ACK</p>
+<p>await webhookQueue.add('process-event', event, {</p>
+<p>attempts: 5,</p>
+<p>backoff: {</p>
+<p>type: 'exponential',</p>
+<p>delay: 5000,</p>
+<p>},</p>
+<p>removeOnComplete: true,</p>
+<p>removeOnFail: false,</p>
+<p>});</p>
+<p>return res.status(200).json({ status: 'queued', event_id: event.id || event.event_id });</p>
+<p>} catch (error) {</p>
+<p>console.error('Queue insertion error:', error);</p>
+<p>return res.status(500).json({ error: 'Internal server error' });</p>
+<p>}</p>
+<p>});</p>
+<p>const PORT = process.env.PORT || 3000;</p>
+<p>app.listen(PORT, () =&gt; {</p>
+<p>console.log(`Webhook ingestion service running on port PORT`);</p>
+<p>);</p>
+<p>```</p>
+<h2>Step 2: Implementing Idempotent Database Processing</h2>
+<p>Because webhook delivery retries can send duplicate payloads, your background worker must handle idempotency using PostgreSQL constraints and `ON CONFLICT` clauses:</p>
+<p>```javascript</p>
+<p>const  Worker  = require('bullmq');</p>
+<p>const  Pool  = require('pg');</p>
+<p>const pool = new Pool(</p>
+<p>connectionString: process.env.DATABASE_URL,</p>
+<p>);</p>
+<p>const worker = new Worker('polar-webhook-queue', async (job) =&gt;</p>
+<p>const event = job.data;</p>
+<p>const eventId = event.id || event.event_id;</p>
+<p>const customerEmail = event.data?.customer?.email;</p>
+<p>const productId = event.data?.product_id;</p>
+<p>const client = await pool.connect();</p>
+<p>try</p>
+<p>await client.query('BEGIN');</p>
+<p>// Insert event with unique constraint check</p>
+<p>const query = `</p>
+<p>INSERT INTO processed_webhooks (event_id, event_type, payload, status)</p>
+<p>VALUES (1, 2,3, 'completed')</p>
+<p>ON CONFLICT (event_id) DO NOTHING</p>
+<p>RETURNING id;</p>
+<p>`;</p>
+<p>const result = await client.query(query, [eventId, event.type, JSON.stringify(event)]);</p>
+<p>if (result.rowCount === 0) {</p>
+<p>console.log(`Duplicate event skipped: eventId`);</p>
+<p>await client.query('COMMIT');</p>
+<p>return;</p>
+<p>// Fulfill order: generate license key and send email</p>
+<p>await fulfillOrder(customerEmail, productId);</p>
+<p>await client.query('COMMIT');</p>
+<p>catch (error)</p>
+<p>await client.query('ROLLBACK');</p>
+<p>throw error;</p>
+<p>finally</p>
+<p>client.release();</p>
+<p>,  connection:  host: 'localhost', port: 6379  );</p>
+<p>async function fulfillOrder(email, productId)</p>
+<p>console.log(`Fulfilling product{productId} for ${email}`);</p>
+<p>// Integration with transactional email service and license generator</p>
+<p>}</p>
+<p>```</p>
+<h2>Step 3: Monitoring Queue Depth and Error Rates</h2>
+<p>To ensure operational resilience, integrate Bull-Board to monitor queue health in real-time:</p>
+<p>```javascript</p>
+<p>const { createBullBoard } = require('@bull-board/api');</p>
+<p>const { BullMQAdapter } = require('@bull-board/api/bullMQAdapter');</p>
+<p>const { ExpressAdapter } = require('@bull-board/express');</p>
+<p>const serverAdapter = new ExpressAdapter();</p>
+<p>serverAdapter.setBasePath('/admin/queues');</p>
+<p>createBullBoard({</p>
+<p>queues: [new BullMQAdapter(webhookQueue)],</p>
+<p>serverAdapter,</p>
+<p>});</p>
+<p>app.use('/admin/queues', serverAdapter.getRouter());</p>
+<p>```</p>
+<h2>Conclusion</h2>
+<p>By separating fast webhook ingestion from heavy database transactions using Redis and BullMQ, your TikTok Live sales funnel will maintain 100% data integrity, eliminate dropped checkouts, and maximize conversion rates on Polar.sh.</p>
+<div class="cta"><b>Small Business Toolkit (Excel + Google Sheets)</b><p>Inventory with reorder alerts, cash book, monthly profit report, customer credit and invoices in one file. Formulas ready. One-time $12, 14-day refund.</p><a class="btn" href="https://buy.polar.sh/polar_cl_zjN6m32WJdGnAhCaKmpDMih6c4gJGDER1bCqI0kd2Jb">Get the toolkit</a></div></div></body></html>

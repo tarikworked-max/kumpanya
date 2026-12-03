@@ -329,4 +329,9 @@
 <url><loc>https://tarikworked-max.github.io/kumpanya/en/blog/how-to-handle-webhook-payload-errors-and-retry-strategies-for-polar-sh.html</loc></url>
 <url><loc>https://tarikworked-max.github.io/kumpanya/en/blog/how-to-implement-redis-rate-limiting-and-webhook-queues-for-tiktok-liv.html</loc></url>
 <url><loc>https://tarikworked-max.github.io/kumpanya/en/blog/how-to-manage-high-volume-tiktok-live-webhooks-with-rate-limiting-and.html</loc></url>
+<url><loc>https://tarikworked-max.github.io/kumpanya/en/blog/how-to-implement-fault-tolerant-webhook-workers-and-dead-letter-queues.html</loc></url>
+<url><loc>https://tarikworked-max.github.io/kumpanya/en/blog/how-to-monitor-and-scale-tiktok-live-webhook-performance-metrics.html</loc></url>
+<url><loc>https://tarikworked-max.github.io/kumpanya/en/blog/how-to-monitor-tiktok-live-webhooks-with-prometheus-and-grafana.html</loc></url>
+<url><loc>https://tarikworked-max.github.io/kumpanya/en/blog/how-to-optimize-redis-queues-and-polar-sh-checkout-for-tiktok-live-sal.html</loc></url>
+<url><loc>https://tarikworked-max.github.io/kumpanya/en/blog/how-to-optimize-tiktok-live-game-traffic-caching-and-redis-performance.html</loc></url>
 </urlset>

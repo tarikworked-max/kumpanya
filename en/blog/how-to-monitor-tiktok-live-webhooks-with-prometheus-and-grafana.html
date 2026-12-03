@@ -1,0 +1,97 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Monitor TikTok Live Webhooks with Prometheus and Grafana | Kumpanya Dijital</title><meta name="description" content="Scaling TikTok Live traffic to high-ticket digital toolkit sales requires robust infrastructure monitoring. When processing thousands of concurrent webhook"><style>:root{--bg:#f6f4ef;--fg:#1c2230;--muted:#5d6676;--card:#fff;--line:#e2ddd2;--accent:#c8661f}
+@media (prefers-color-scheme:dark){:root{--bg:#141a24;--fg:#e6ebf2;--muted:#93a0b4;--card:#1b2330;--line:#2f3b4e;--accent:#f2b84b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.7 system-ui,"Segoe UI",sans-serif}
+.w{max-width:720px;margin:0 auto;padding:32px max(16px,env(safe-area-inset-left)) 64px}a{color:var(--accent)}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.2}h2{margin-top:2em}p,li{color:var(--fg)}
+.cta{background:var(--card);border:1px solid var(--accent);border-radius:10px;padding:20px;margin:40px 0}
+.btn{display:inline-block;background:var(--accent);color:#fff;font-weight:700;padding:12px 22px;border-radius:8px;text-decoration:none}
+nav{font-size:14px;margin-bottom:24px}</style></head>
+<body><div class="w"><nav><a href="https://tarikworked-max.github.io/kumpanya/en/">Kumpanya Dijital</a> · <a href="https://tarikworked-max.github.io/kumpanya/en/blog/">Blog</a></nav><h1>How to Monitor TikTok Live Webhooks with Prometheus and Grafana</h1>
+<p>Scaling TikTok Live traffic to high-ticket digital toolkit sales requires robust infrastructure monitoring. When processing thousands of concurrent webhook events from TikTok and Polar.sh, silent failures can drain your conversion rate. This guide details how to implement production-grade monitoring using Prometheus metrics, Grafana dashboards, and automated alerting for webhook queues and dead letter queues (DLQ).</p>
+<h2>1. Defining Core Webhook Performance Metrics</h2>
+<p>To ensure your webhook ingestion pipeline remains healthy, you must track specific performance indicators in real-time. Using Prometheus client libraries in your Node.js webhook worker, expose the following core metrics:</p>
+<p>```javascript</p>
+<p>const client = require('prom-client');</p>
+<p>// Create a Registry</p>
+<p>const register = new client.Registry();</p>
+<p>// Add default metrics</p>
+<p>client.collectDefaultMetrics({ register });</p>
+<p>// Custom Webhook Ingestion Counter</p>
+<p>const webhookCounter = new client.Counter({</p>
+<p>name: 'tiktok_webhook_total',</p>
+<p>help: 'Total number of received webhooks',</p>
+<p>labelNames: ['event_type', 'status'],</p>
+<p>});</p>
+<p>register.registerMetric(webhookCounter);</p>
+<p>// Webhook Processing Duration Histogram</p>
+<p>const webhookDuration = new client.Histogram({</p>
+<p>name: 'tiktok_webhook_processing_duration_seconds',</p>
+<p>help: 'Duration of webhook processing in seconds',</p>
+<p>labelNames: ['event_type'],</p>
+<p>buckets: [0.1, 0.5, 1, 2, 5],</p>
+<p>});</p>
+<p>register.registerMetric(webhookDuration);</p>
+<p>// Queue Depth Gauge</p>
+<p>const queueDepthGauge = new client.Gauge({</p>
+<p>name: 'webhook_queue_depth',</p>
+<p>help: 'Current depth of the BullMQ webhook queue',</p>
+<p>labelNames: ['queue_name'],</p>
+<p>});</p>
+<p>register.registerMetric(queueDepthGauge);</p>
+<p>```</p>
+<h2>2. Exposing Metrics Endpoint for Prometheus Scraping</h2>
+<p>Configure your Express server to expose these metrics securely so that your Prometheus server can scrape them at regular intervals (e.g., every 15 seconds):</p>
+<p>```javascript</p>
+<p>const express = require('express');</p>
+<p>const app = express();</p>
+<p>app.get('/metrics', async (req, res) =&gt; {</p>
+<p>try {</p>
+<p>res.set('Content-Type', register.contentType);</p>
+<p>res.end(await register.metrics());</p>
+<p>} catch (ex) {</p>
+<p>res.status(500).end(ex);</p>
+<p>});</p>
+<p>});</p>
+<p>app.listen(9090, () =&gt; {</p>
+<p>console.log('Metrics server running on port 9090');</p>
+<p>});</p>
+<p>```</p>
+<h2>3. Configuring Prometheus Alert Rules</h2>
+<p>To catch failures before they impact revenue, set up Prometheus alerting rules (`alert.rules.yml`). These rules will trigger PagerDuty or Slack notifications if your queue depth spikes or error rates exceed acceptable thresholds:</p>
+<p>```yaml</p>
+<p>groups:</p>
+<ul>
+<li>name: TikTokWebhookAlerts</li>
+</ul>
+<p>rules:</p>
+<ul>
+<li>alert: WebhookQueueBacklogHigh</li>
+</ul>
+<p>expr: webhook_queue_depth{queue_name="tiktok-events"} &gt; 500</p>
+<p>for: 2m</p>
+<p>labels:</p>
+<p>severity: critical</p>
+<p>annotations:</p>
+<p>summary: "Webhook queue backlog is dangerously high"</p>
+<p>description: "Queue depth has exceeded 500 items for more than 2 minutes. Check worker concurrency."</p>
+<ul>
+<li>alert: WebhookErrorRateSpike</li>
+</ul>
+<p>expr: rate(tiktok_webhook_total{status="error"}[5m]) &gt; 0.05</p>
+<p>for: 1m</p>
+<p>labels:</p>
+<p>severity: warning</p>
+<p>annotations:</p>
+<p>summary: "High webhook error rate detected"</p>
+<p>description: "Error rate for incoming TikTok webhooks is above 5% over the last 5 minutes."</p>
+<p>```</p>
+<h2>4. Building the Grafana Monitoring Dashboard</h2>
+<p>Import a custom JSON dashboard into Grafana to visualize your real-time funnel health. Key panels to configure:</p>
+<ol>
+<li><b>Inbound Rate:</b> `sum(rate(tiktok_webhook_total[1m])) by (event_type)` (Requests per second)</li>
+<li><b>Queue Depth &amp; DLQ Size:</b> `webhook_queue_depth` tracking both active processing and failed dead-letter queues.</li>
+<li><b>P99 Latency:</b> `histogram_quantile(0.99, sum(rate(tiktok_webhook_processing_duration_seconds_bucket[5m])) by (le))` to monitor slow database queries or network bottlenecks.</li>
+</ol>
+<p>By establishing strict observability over your TikTok Live webhook pipeline, you protect your revenue streams, eliminate silent data loss, and ensure seamless delivery of your Small Business Toolkits.</p>
+<div class="cta"><b>Small Business Toolkit (Excel + Google Sheets)</b><p>Inventory with reorder alerts, cash book, monthly profit report, customer credit and invoices in one file. Formulas ready. One-time $12, 14-day refund.</p><a class="btn" href="https://buy.polar.sh/polar_cl_zjN6m32WJdGnAhCaKmpDMih6c4gJGDER1bCqI0kd2Jb">Get the toolkit</a></div></div></body></html>

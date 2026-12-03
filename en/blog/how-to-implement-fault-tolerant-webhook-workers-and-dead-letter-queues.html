@@ -1,0 +1,190 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Implement Fault-Tolerant Webhook Workers and Dead Letter Queues for TikTok Live and Polar.sh Integration | Kumpanya Dijital</title><meta name="description" content="When scaling TikTok Live game interactions to high-ticket Polar.sh digital toolkit sales, webhook reliability is the bedrock of your revenue pipeline. A su"><style>:root{--bg:#f6f4ef;--fg:#1c2230;--muted:#5d6676;--card:#fff;--line:#e2ddd2;--accent:#c8661f}
+@media (prefers-color-scheme:dark){:root{--bg:#141a24;--fg:#e6ebf2;--muted:#93a0b4;--card:#1b2330;--line:#2f3b4e;--accent:#f2b84b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.7 system-ui,"Segoe UI",sans-serif}
+.w{max-width:720px;margin:0 auto;padding:32px max(16px,env(safe-area-inset-left)) 64px}a{color:var(--accent)}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.2}h2{margin-top:2em}p,li{color:var(--fg)}
+.cta{background:var(--card);border:1px solid var(--accent);border-radius:10px;padding:20px;margin:40px 0}
+.btn{display:inline-block;background:var(--accent);color:#fff;font-weight:700;padding:12px 22px;border-radius:8px;text-decoration:none}
+nav{font-size:14px;margin-bottom:24px}</style></head>
+<body><div class="w"><nav><a href="https://tarikworked-max.github.io/kumpanya/en/">Kumpanya Dijital</a> · <a href="https://tarikworked-max.github.io/kumpanya/en/blog/">Blog</a></nav><h1>How to Implement Fault-Tolerant Webhook Workers and Dead Letter Queues for TikTok Live and Polar.sh Integration</h1>
+<p>When scaling TikTok Live game interactions to high-ticket Polar.sh digital toolkit sales, webhook reliability is the bedrock of your revenue pipeline. A sudden spike in live viewers can overwhelm your HTTP servers, leading to dropped connection errors, unfulfilled orders, and lost revenue. To ensure zero data loss and robust fault tolerance, you must implement asynchronous queue workers equipped with Dead Letter Queues (DLQ) and exponential backoff retry strategies.</p>
+<p>In this technical guide, we will walk through building a production-grade Node.js worker architecture using BullMQ and Redis that ingests TikTok Live gift events and Polar.sh checkout completion webhooks, safely handles failures, and routes poisoned payloads to a DLQ for manual inspection.</p>
+<h2>Architecture Overview: Decoupling Webhook Ingestion from Processing</h2>
+<p>Synchronous webhook processing is a critical anti-pattern in high-traffic live streaming environments. If your database experiences a momentary lock or external API latency spikes, your HTTP endpoint will time out, causing TikTok or Polar.sh to repeatedly retry the request, potentially duplicating database entries or crashing your server.</p>
+<p>The solution is a two-tier architecture:</p>
+<ol>
+<li><b>Ingestion Layer</b>: A lightweight Express.js endpoint that verifies HMAC signatures, checks idempotency keys in Redis, pushes the payload into a BullMQ queue immediately, and responds with a `200 OK` within 10 milliseconds.</li>
+<li><b>Worker Layer</b>: Background worker processes that pull jobs from the queue, execute database transactions, trigger Polar.sh license provisioning, and handle any transient errors with intelligent retries.</li>
+</ol>
+<h2>Step 1: Configuring BullMQ and Redis Connection</h2>
+<p>First, install the required packages:</p>
+<p>```bash</p>
+<p>npm install bullmq ioredis dotenv</p>
+<p>```</p>
+<p>Create your environment configuration file (`.env`):</p>
+<p>```env</p>
+<p>PORT=3000</p>
+<p>REDIS_HOST=127.0.0.1</p>
+<p>REDIS_PORT=6379</p>
+<p>WEBHOOK_SECRET=whsec_production_secret_key_12345</p>
+<p>DATABASE_URL=postgresql://user:password@localhost:5432/ecommerce</p>
+<p>POLAR_ACCESS_TOKEN=polar_pat_live_abcdef123456</p>
+<p>```</p>
+<p>Initialize the Redis connection and BullMQ queue in `queue.js`:</p>
+<p>```javascript</p>
+<p>const { Queue, Worker } = require('bullmq');</p>
+<p>const Redis = require('ioredis');</p>
+<p>require('dotenv').config();</p>
+<p>const connection = new Redis({</p>
+<p>host: process.env.REDIS_HOST || '127.0.0.1',</p>
+<p>port: parseInt(process.env.REDIS_PORT || '6379', 10),</p>
+<p>maxRetriesPerRequest: null,</p>
+<p>});</p>
+<p>const webhookQueue = new Queue('webhook-processing-queue', {</p>
+<p>connection,</p>
+<p>defaultJobOptions: {</p>
+<p>attempts: 5,</p>
+<p>backoff: {</p>
+<p>type: 'exponential',</p>
+<p>delay: 5000,</p>
+<p>},</p>
+<p>removeOnComplete: 1000,</p>
+<p>removeOnFail: false, // Keep failed jobs for DLQ analysis</p>
+<p>},</p>
+<p>});</p>
+<p>module.exports = { webhookQueue, connection };</p>
+<p>```</p>
+<h2>Step 2: Implementing the Resilient Webhook Ingestion Endpoint</h2>
+<p>Your Express server must capture the raw body for signature verification before parsing JSON, and quickly enqueue the verified event.</p>
+<p>```javascript</p>
+<p>const express = require('express');</p>
+<p>const crypto = require('crypto');</p>
+<p>const { webhookQueue } = require('./queue');</p>
+<p>require('dotenv').config();</p>
+<p>const app = express();</p>
+<p>// Capture raw body for HMAC signature verification</p>
+<p>app.use(express.json({</p>
+<p>verify: (req, res, buf) =&gt; {</p>
+<p>req.rawBody = buf;</p>
+<p>}</p>
+<p>}));</p>
+<p>app.post('/api/webhooks', async (req, res) =&gt; {</p>
+<p>const signature = req.headers['x-webhook-signature'] || req.headers['webhook-signature'];</p>
+<p>const eventId = req.headers['x-event-id'] || req.body.event_id;</p>
+<p>if (!signature || !eventId) {</p>
+<p>return res.status(400).json({ error: 'Missing signature or event ID' });</p>
+<p>}</p>
+<p>const hmac = crypto.createHmac('sha256', process.env.WEBHOOK_SECRET);</p>
+<p>const digest = hmac.update(req.rawBody).digest('hex');</p>
+<p>if (!crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(digest))) {</p>
+<p>return res.status(401).json({ error: 'Invalid webhook signature' });</p>
+<p>}</p>
+<p>try {</p>
+<p>// Enqueue job immediately with unique event ID as job ID to prevent duplicates</p>
+<p>await webhookQueue.add('process-webhook', req.body, {</p>
+<p>jobId: eventId,</p>
+<p>});</p>
+<p>return res.status(200).json({ status: 'queued', event_id: eventId });</p>
+<p>} catch (error) {</p>
+<p>console.error('Failed to enqueue webhook:', error);</p>
+<p>return res.status(500).json({ error: 'Internal server error during queue insertion' });</p>
+<p>}</p>
+<p>});</p>
+<p>const PORT = process.env.PORT || 3000;</p>
+<p>app.listen(PORT, () =&gt; {</p>
+<p>console.log(`Webhook Ingestion Service running on port PORT`);</p>
+<p>);</p>
+<p>```</p>
+<h2>Step 3: Building the Worker with Dead Letter Queue (DLQ) Fallback</h2>
+<p>When a job fails all retry attempts (e.g., database connection timeout or upstream API failure), BullMQ moves it to a failed state. We can listen for these terminal failures and push them into a dedicated Dead Letter Queue table or Redis list for manual audit and replay.</p>
+<p>```javascript</p>
+<p>const  Worker  = require('bullmq');</p>
+<p>const  Pool  = require('pg');</p>
+<p>const  connection  = require('./queue');</p>
+<p>require('dotenv').config();</p>
+<p>const pool = new Pool(</p>
+<p>connectionString: process.env.DATABASE_URL,</p>
+<p>);</p>
+<p>const worker = new Worker('webhook-processing-queue', async (job) =&gt;</p>
+<p>const  event_id, event_type, data  = job.data;</p>
+<p>const client = await pool.connect();</p>
+<p>try</p>
+<p>await client.query('BEGIN');</p>
+<p>// Check idempotency in PostgreSQL</p>
+<p>const existing = await client.query(</p>
+<p>'SELECT event_id FROM processed_webhook_events WHERE event_id =1',</p>
+<p>[event_id]</p>
+<p>);</p>
+<p>if (existing.rows.length &gt; 0) {</p>
+<p>await client.query('COMMIT');</p>
+<p>return { status: 'already_processed', event_id };</p>
+<p>}</p>
+<p>// Process business logic based on event type</p>
+<p>if (event_type === 'tiktok.live.gift') {</p>
+<p>console.log(`Processing TikTok live gift from user: data.username`);</p>
+<p>// Execute reward logic or cart recovery trigger</p>
+<p>else if (event_type === 'polar.order.created')</p>
+<p>console.log(`Fulfilling Polar.sh order ID:{data.order_id}`);</p>
+<p>// Grant digital toolkit access</p>
+<p>}</p>
+<p>// Record processed event</p>
+<p>await client.query(</p>
+<p>'INSERT INTO processed_webhook_events (event_id, event_type, payload, processed_at) VALUES (1,2, 3, NOW())',</p>
+<p>[event_id, event_type, JSON.stringify(job.data)]</p>
+<p>);</p>
+<p>await client.query('COMMIT');</p>
+<p>return  status: 'success', event_id ;</p>
+<p>catch (error)</p>
+<p>await client.query('ROLLBACK');</p>
+<p>console.error(`Error processing job{job.id}:`, error.message);</p>
+<p>throw error; // Trigger BullMQ retry mechanism</p>
+<p>} finally {</p>
+<p>client.release();</p>
+<p>}</p>
+<p>}, {</p>
+<p>connection,</p>
+<p>concurrency: 10,</p>
+<p>});</p>
+<p>// Dead Letter Queue (DLQ) Event Listener</p>
+<p>worker.on('failed', async (job, err) =&gt; {</p>
+<p>console.error(`Job job.id failed permanently after{job.attemptsMade} attempts. Moving to DLQ.`);</p>
+<p>const client = await pool.connect();</p>
+<p>try {</p>
+<p>await client.query(</p>
+<p>`INSERT INTO dead_letter_queue (job_id, error_message, payload, failed_at)</p>
+<p>VALUES (1,2, 3, NOW())</p>
+<p>ON CONFLICT (job_id) DO NOTHING`,</p>
+<p>[job.id, err.message, JSON.stringify(job.data)]</p>
+<p>);</p>
+<p>catch (dbError)</p>
+<p>console.error('Failed to write to Dead Letter Queue table:', dbError.message);</p>
+<p>finally</p>
+<p>client.release();</p>
+<p>);</p>
+<p>worker.on('completed', (job) =&gt;</p>
+<p>console.log(`Job{job.id} successfully processed.`);</p>
+<p>});</p>
+<p>```</p>
+<h2>Step 4: Database Schema for Idempotency and DLQ Management</h2>
+<p>Ensure your PostgreSQL database has the appropriate tables to support deduplication and failure tracking with TTL housekeeping policies:</p>
+<p>```sql</p>
+<p>CREATE TABLE IF NOT EXISTS processed_webhook_events (</p>
+<p>event_id VARCHAR(255) PRIMARY KEY,</p>
+<p>event_type VARCHAR(100) NOT NULL,</p>
+<p>payload JSONB NOT NULL,</p>
+<p>processed_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP</p>
+<p>);</p>
+<p>-- Create index for performance housekeeping (TTL cleanup)</p>
+<p>CREATE INDEX IF NOT EXISTS idx_processed_webhook_events_timestamp</p>
+<p>ON processed_webhook_events (processed_at);</p>
+<p>CREATE TABLE IF NOT EXISTS dead_letter_queue (</p>
+<p>job_id VARCHAR(255) PRIMARY KEY,</p>
+<p>error_message TEXT NOT NULL,</p>
+<p>payload JSONB NOT NULL,</p>
+<p>failed_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP</p>
+<p>);</p>
+<p>```</p>
+<h2>Conclusion</h2>
+<p>By implementing asynchronous queue workers with BullMQ, Redis, and PostgreSQL-backed idempotency and Dead Letter Queues, your infrastructure is fully hardened against traffic surges during TikTok Live broadcasts. You protect your conversion funnel, guarantee that every customer receives their Polar.sh digital toolkit, and eliminate revenue leaks caused by webhook delivery failures.</p>
+<div class="cta"><b>Small Business Toolkit (Excel + Google Sheets)</b><p>Inventory with reorder alerts, cash book, monthly profit report, customer credit and invoices in one file. Formulas ready. One-time $12, 14-day refund.</p><a class="btn" href="https://buy.polar.sh/polar_cl_zjN6m32WJdGnAhCaKmpDMih6c4gJGDER1bCqI0kd2Jb">Get the toolkit</a></div></div></body></html>

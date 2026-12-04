@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Optimize Redis Cluster for High Volume E-Commerce Webhooks | Kumpanya Dijital</title><meta name="description" content="When scaling e-commerce applications that process thousands of webhook events per second from platforms like Polar.sh, standard single-node Redis deploymen"><style>:root{--bg:#f6f4ef;--fg:#1c2230;--muted:#5d6676;--card:#fff;--line:#e2ddd2;--accent:#c8661f}
+@media (prefers-color-scheme:dark){:root{--bg:#141a24;--fg:#e6ebf2;--muted:#93a0b4;--card:#1b2330;--line:#2f3b4e;--accent:#f2b84b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.7 system-ui,"Segoe UI",sans-serif}
+.w{max-width:720px;margin:0 auto;padding:32px max(16px,env(safe-area-inset-left)) 64px}a{color:var(--accent)}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.2}h2{margin-top:2em}p,li{color:var(--fg)}
+.cta{background:var(--card);border:1px solid var(--accent);border-radius:10px;padding:20px;margin:40px 0}
+.btn{display:inline-block;background:var(--accent);color:#fff;font-weight:700;padding:12px 22px;border-radius:8px;text-decoration:none}
+nav{font-size:14px;margin-bottom:24px}</style></head>
+<body><div class="w"><nav><a href="https://tarikworked-max.github.io/kumpanya/en/">Kumpanya Dijital</a> · <a href="https://tarikworked-max.github.io/kumpanya/en/blog/">Blog</a></nav><h1>How to Optimize Redis Cluster for High Volume E-Commerce Webhooks</h1>
+<p>When scaling e-commerce applications that process thousands of webhook events per second from platforms like Polar.sh, standard single-node Redis deployments often become a severe bottleneck. Memory exhaustion, network saturation, and unhandled connection drops can lead to lost webhook payloads and missed sales conversions. This guide explores the exact architectural patterns, configuration parameters, and Lua script implementations required to build a resilient, high-throughput Redis cluster for webhook ingestion.</p>
+<h2>1. Understanding Redis Cluster Architecture for Webhook Load</h2>
+<p>A Redis Cluster distributes your dataset across multiple master and replica nodes using hash slots (16,384 total slots). For webhook processing, keys must be properly sharded using hash tags (e.g., `{webhook:tenant_id}:queue`) to ensure that related keys—such as rate-limiting counters and consumer group offsets—reside on the same cluster node. This prevents cross-slot errors when executing atomic operations.</p>
+<p>Production configuration parameters for high-throughput webhook nodes in `redis.conf`:</p>
+<p>```text</p>
+<p>maxmemory 12gb</p>
+<p>maxmemory-policy volatile-lru</p>
+<p>tcp-keepalive 300</p>
+<p>timeout 0</p>
+<p>save 900 1</p>
+<p>save 300 10</p>
+<p>save 60 10000</p>
+<p>```</p>
+<h2>2. Implementing Atomic Rate Limiting with Redis Lua Scripts</h2>
+<p>To prevent downstream webhook processing failures during traffic spikes (such as TikTok Live flash sales), you must enforce strict rate limits before queueing payloads. Using Lua scripts guarantees atomicity, eliminating race conditions between concurrent worker threads.</p>
+<p>Here is a production-ready sliding window rate-limiting Lua script (`rate_limit.lua`):</p>
+<p>```lua</p>
+<p>-- KEYS[1]: rate limit key</p>
+<p>-- ARGV[1]: current timestamp (milliseconds)</p>
+<p>-- ARGV[2]: window size (milliseconds)</p>
+<p>-- ARGV[3]: maximum allowed requests</p>
+<p>local current_time = tonumber(ARGV[1])</p>
+<p>local window = tonumber(ARGV[2])</p>
+<p>local limit = tonumber(ARGV[3])</p>
+<p>local clear_before = current_time - window</p>
+<p>redis.call('ZREMRANGEBYSCORE', KEYS[1], 0, clear_before)</p>
+<p>local current_requests = redis.call('ZCARD', KEYS[1])</p>
+<p>if current_requests &lt; limit then</p>
+<p>redis.call('ZADD', KEYS[1], current_time, current_time)</p>
+<p>redis.call('PEXPIRE', KEYS[1], window)</p>
+<p>return 1</p>
+<p>else</p>
+<p>return 0</p>
+<p>end</p>
+<p>```</p>
+<p>Load and execute this script efficiently in your application using `SCRIPT LOAD` and `EVALSHA` to minimize network overhead.</p>
+<h2>3. Handling Connection Drops and Automatic Failover</h2>
+<p>Network partitions and transient database drops will happen at scale. Your application ingestion layer must implement exponential backoff with jitter when connecting to the Redis cluster. If a `CLUSTERDOWN` or `READONLY` error is caught, the webhook listener must immediately refresh its cluster slot mapping table before retrying the operation.</p>
+<p>Example retry wrapper logic in Python:</p>
+<p>```python</p>
+<p>import time</p>
+<p>import random</p>
+<p>from redis.exceptions import RedisError, ClusterDownError</p>
+<p>def execute_with_retry(redis_client, command_func, <i>args, </i>*kwargs):</p>
+<p>retries = 5</p>
+<p>base_delay = 0.1</p>
+<p>for attempt in range(retries):</p>
+<p>try:</p>
+<p>return command_func(<i>args, </i>*kwargs)</p>
+<p>except (RedisError, ClusterDownError) as e:</p>
+<p>if attempt == retries - 1:</p>
+<p>raise e</p>
+<p>sleep_time = (base_delay <i> (2 </i>* attempt)) + (random.uniform(0, 0.05))</p>
+<p>time.sleep(sleep_time)</p>
+<p>redis_client.connection_pool.reset()</p>
+<p>```</p>
+<h2>4. Monitoring and Dead-Letter Queue Management</h2>
+<p>Even with robust rate limiting and retry logic, certain webhook payloads will permanently fail due to malformed JSON, schema mismatches, or downstream timeouts. When a message exceeds its maximum delivery count in a Redis Stream consumer group, it must be automatically moved to a Dead-Letter Queue (DLQ).</p>
+<p>Use `XAUTOCLAIM` to periodically sweep idle pending entries and route poisoned messages to `dlq:webhooks:stream` for manual inspection. By maintaining strict visibility into error rates, you protect your revenue pipeline and ensure zero data loss during high-volume sales events.</p>
+<div class="cta"><b>Small Business Toolkit (Excel + Google Sheets)</b><p>Inventory with reorder alerts, cash book, monthly profit report, customer credit and invoices in one file. Formulas ready. One-time $12, 14-day refund.</p><a class="btn" href="https://buy.polar.sh/polar_cl_zjN6m32WJdGnAhCaKmpDMih6c4gJGDER1bCqI0kd2Jb">Get the toolkit</a></div></div></body></html>

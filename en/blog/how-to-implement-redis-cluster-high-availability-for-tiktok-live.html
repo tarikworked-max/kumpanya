@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Implement Redis Cluster High Availability for TikTok Live | Kumpanya Dijital</title><meta name="description" content="When running real-time interactive games on TikTok Live, system availability is non-negotiable. A single second of downtime during a viral engagement spike"><style>:root{--bg:#f6f4ef;--fg:#1c2230;--muted:#5d6676;--card:#fff;--line:#e2ddd2;--accent:#c8661f}
+@media (prefers-color-scheme:dark){:root{--bg:#141a24;--fg:#e6ebf2;--muted:#93a0b4;--card:#1b2330;--line:#2f3b4e;--accent:#f2b84b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.7 system-ui,"Segoe UI",sans-serif}
+.w{max-width:720px;margin:0 auto;padding:32px max(16px,env(safe-area-inset-left)) 64px}a{color:var(--accent)}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.2}h2{margin-top:2em}p,li{color:var(--fg)}
+.cta{background:var(--card);border:1px solid var(--accent);border-radius:10px;padding:20px;margin:40px 0}
+.btn{display:inline-block;background:var(--accent);color:#fff;font-weight:700;padding:12px 22px;border-radius:8px;text-decoration:none}
+nav{font-size:14px;margin-bottom:24px}</style></head>
+<body><div class="w"><nav><a href="https://tarikworked-max.github.io/kumpanya/en/">Kumpanya Dijital</a> · <a href="https://tarikworked-max.github.io/kumpanya/en/blog/">Blog</a></nav><h1>How to Implement Redis Cluster High Availability for TikTok Live</h1>
+<p>When running real-time interactive games on TikTok Live, system availability is non-negotiable. A single second of downtime during a viral engagement spike can result in dropped events, broken leaderboards, and lost revenue. This guide details how to architect a fault-tolerant Redis Cluster with master-replica replication to handle high-frequency webhook streams and interactive game states without single points of failure.</p>
+<h2>1. Architectural Blueprint: Master-Replica and Sharding</h2>
+<p>A standard single-instance Redis setup becomes a bottleneck when concurrent gift, comment, and share events exceed 5,000 requests per second. To achieve high availability, deploy a Redis Cluster comprising a minimum of 3 master nodes and 3 replica nodes distributed across Availability Zones.</p>
+<ul>
+<li><b>Data Sharding:</b> Redis Cluster divides data into 16,384 hash slots. Each key is hashed using CRC16 and mapped to a specific slot.</li>
+<li><b>Automatic Failover:</b> If a master node fails, its designated replica automatically promotes itself to master via cluster consensus (RAFT-like protocol).</li>
+<li><b>Client-Side Redirection:</b> Modern Redis clients (such as ioredis or redis-py) automatically cache the cluster slot map and redirect requests upon receiving a `MOVED` or `ASK` redirection error.</li>
+</ul>
+<h2>2. Configuring Redis Cluster for Production</h2>
+<p>Create a production-grade configuration file (`redis.conf`) for your nodes:</p>
+<p>```text</p>
+<p>port 6379</p>
+<p>cluster-enabled yes</p>
+<p>cluster-config-file nodes.conf</p>
+<p>cluster-node-timeout 5000</p>
+<p>appendonly yes</p>
+<p>appendfsync everysec</p>
+<p>protected-mode yes</p>
+<p>maxmemory 4gb</p>
+<p>maxmemory-policy volatile-lru</p>
+<p>```</p>
+<p>Initialize the cluster using `redis-cli` once all nodes are running:</p>
+<p>```bash</p>
+<p>redis-cli --cluster create 10.0.1.10:6379 10.0.1.11:6379 10.0.1.12:6379 10.0.1.13:6379 10.0.1.14:6379 10.0.1.15:6379 --cluster-replicas 1</p>
+<p>```</p>
+<h2>3. Implementing Resilient Client Connection in Node.js</h2>
+<p>To prevent application crashes during failover events, configure your Redis client with robust retry and reconnection strategies using `ioredis`:</p>
+<p>```javascript</p>
+<p>const Redis = require('ioredis');</p>
+<p>const redis = new Redis.Cluster([</p>
+<p>{ host: '10.0.1.10', port: 6379 },</p>
+<p>{ host: '10.0.1.11', port: 6379 },</p>
+<p>{ host: '10.0.1.12', port: 6379 }</p>
+<p>], {</p>
+<p>redisOptions: {</p>
+<p>password: process.env.REDIS_PASSWORD</p>
+<p>},</p>
+<p>retryStrategy(times) {</p>
+<p>const delay = Math.min(times * 50, 2000);</p>
+<p>return delay;</p>
+<p>},</p>
+<p>maxRedirections: 16,</p>
+<p>scaleReads: 'slave'</p>
+<p>});</p>
+<p>redis.on('error', (err) =&gt; {</p>
+<p>console.error('Redis Cluster Error:', err.message);</p>
+<p>});</p>
+<p>redis.on('connect', () =&gt; {</p>
+<p>console.log('Connected to Redis Cluster successfully.');</p>
+<p>});</p>
+<p>module.exports = redis;</p>
+<p>```</p>
+<h2>4. Handling Split-Brain and Data Consistency Risks</h2>
+<p>In distributed systems, network partitions can lead to split-brain scenarios where two nodes assume they are master. Mitigate this risk by configuring cluster quorum parameters correctly.</p>
+<ul>
+<li><b>Min-Replicas-To-Write:</b> Set `min-replicas-to-write 1` and `min-replicas-max-lag 10` in your master nodes. If a master loses connection to its replicas, it stops accepting write operations, preventing stale data writes during network degradation.</li>
+<li><b>Idempotent Webhook Processing:</b> Combine Redis cluster locks with unique webhook event IDs (from TikTok Live payload headers) to ensure that even if a retry occurs during failover, events are processed exactly once.</li>
+</ul>
+<p>For developers scaling high-volume TikTok Live architectures, maintaining strict memory limits and monitoring replication lag via Prometheus ensures zero data loss and continuous uptime.</p>
+<div class="cta"><b>Small Business Toolkit (Excel + Google Sheets)</b><p>Inventory with reorder alerts, cash book, monthly profit report, customer credit and invoices in one file. Formulas ready. One-time $12, 14-day refund.</p><a class="btn" href="https://buy.polar.sh/polar_cl_zjN6m32WJdGnAhCaKmpDMih6c4gJGDER1bCqI0kd2Jb">Get the toolkit</a></div></div></body></html>

@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Implement Real-Time Leaderboard Sync with Redis Streams for TikTok Live | Kumpanya Dijital</title><meta name="description" content="For high-concurrency TikTok Live games like 'City War', standard Redis Pub/Sub often leads to data loss because it is a 'fire-and-forget' mechanism; if a s"><style>:root{--bg:#f6f4ef;--fg:#1c2230;--muted:#5d6676;--card:#fff;--line:#e2ddd2;--accent:#c8661f}
+@media (prefers-color-scheme:dark){:root{--bg:#141a24;--fg:#e6ebf2;--muted:#93a0b4;--card:#1b2330;--line:#2f3b4e;--accent:#f2b84b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.7 system-ui,"Segoe UI",sans-serif}
+.w{max-width:720px;margin:0 auto;padding:32px max(16px,env(safe-area-inset-left)) 64px}a{color:var(--accent)}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.2}h2{margin-top:2em}p,li{color:var(--fg)}
+.cta{background:var(--card);border:1px solid var(--accent);border-radius:10px;padding:20px;margin:40px 0}
+.btn{display:inline-block;background:var(--accent);color:#fff;font-weight:700;padding:12px 22px;border-radius:8px;text-decoration:none}
+nav{font-size:14px;margin-bottom:24px}</style></head>
+<body><div class="w"><nav><a href="https://tarikworked-max.github.io/kumpanya/en/">Kumpanya Dijital</a> · <a href="https://tarikworked-max.github.io/kumpanya/en/blog/">Blog</a></nav><h1>How to Implement Real-Time Leaderboard Sync with Redis Streams for TikTok Live</h1>
+<p>For high-concurrency TikTok Live games like 'City War', standard Redis Pub/Sub often leads to data loss because it is a 'fire-and-forget' mechanism; if a subscriber is momentarily disconnected, the message is lost forever. To ensure 100% data integrity for real-time leaderboards, you must use <b>Redis Streams</b> (`XADD`/`XREADGROUP`). This guide details a production-ready leaderboard sync architecture.</p>
+<h2>1. Moving Beyond Pub/Sub: Why Redis Streams?</h2>
+<p>In a live game with 500+ events/second, Pub/Sub fails when WebSocket workers restart or network jitters occur. Redis Streams act as an append-only log. If a worker goes offline, it can resume reading from where it left off using Consumer Groups. This ensures that every point increment is accounted for, maintaining a perfectly synchronized leaderboard across all overlay instances.</p>
+<h2>2. Implementing Atomic Increments and Stream Logging</h2>
+<p>Use `ZINCRBY` for the leaderboard state (O(log N)) and `XADD` to persist the event in the stream.</p>
+<p>```javascript</p>
+<p>const Redis = require('ioredis');</p>
+<p>const redis = new Redis();</p>
+<p>// Use a separate connection for blocking stream operations</p>
+<p>const streamClient = redis.duplicate();</p>
+<p>async function recordPlayerEngagement(cityName, points) {</p>
+<p>try {</p>
+<p>// 1. Atomic update to the Leaderboard</p>
+<p>const newScore = await redis.zincrby('game:leaderboard:global', points, cityName);</p>
+<p>// 2. Append event to Stream for persistence/sync</p>
+<p>await redis.xadd('leaderboard_stream', '*', 'city', cityName, 'score', newScore);</p>
+<p>return newScore;</p>
+<p>} catch (error) {</p>
+<p>console.error('Redis Transaction Failed:', error);</p>
+<p>throw error;</p>
+<p>}</p>
+<p>}</p>
+<p>```</p>
+<h2>3. Fault-Tolerant Consumer Groups</h2>
+<p>Instead of listening to a channel, workers join a Consumer Group. This prevents multiple workers from processing the same event and allows for message acknowledgement (`XACK`).</p>
+<p>```javascript</p>
+<p>async function processLeaderboardEvents() {</p>
+<p>// Create group if not exists</p>
+<p>try { await redis.xgroup('CREATE', 'leaderboard_stream', 'worker_group', '0', 'MKSTREAM'); } catch (e) {}</p>
+<p>while (true) {</p>
+<p>// Read new pending messages</p>
+<p>const data = await streamClient.xreadgroup('GROUP', 'worker_group', 'consumer_1', 'BLOCK', '0', 'STREAMS', 'leaderboard_stream', '&gt;');</p>
+<p>if (data) {</p>
+<p>const [stream, messages] = data[0];</p>
+<p>for (const [id, [_, city, _2, score]] of messages) {</p>
+<p>broadcastToWebSockets({ city, score });</p>
+<p>await redis.xack('leaderboard_stream', 'worker_group', id);</p>
+<p>}</p>
+<p>}</p>
+<p>}</p>
+<p>}</p>
+<p>```</p>
+<h2>4. Scaling Your Infrastructure</h2>
+<p>Building high-performance game loops requires robust infrastructure. If your game architecture grows beyond a single server, transition from local Redis instances to a distributed Redis cluster or managed provider (like Upstash or AWS ElastiCache) to handle multi-region WebSocket synchronization. For developers managing the financial side of these live games, ensuring your backend can handle high-throughput event logging is the first step toward building a scalable SaaS infrastructure that can support thousands of concurrent transactions without downtime.</p>
+<div class="cta"><b>Small Business Toolkit (Excel + Google Sheets)</b><p>Inventory with reorder alerts, cash book, monthly profit report, customer credit and invoices in one file. Formulas ready. One-time $12, 14-day refund.</p><a class="btn" href="https://buy.polar.sh/polar_cl_zjN6m32WJdGnAhCaKmpDMih6c4gJGDER1bCqI0kd2Jb">Get the toolkit</a></div></div></body></html>

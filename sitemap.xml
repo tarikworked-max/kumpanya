@@ -342,4 +342,6 @@
 <url><loc>https://tarikworked-max.github.io/kumpanya/en/blog/how-to-implement-real-time-leaderboard-sync-with-redis-streams-for-tik.html</loc></url>
 <url><loc>https://tarikworked-max.github.io/kumpanya/en/blog/how-to-implement-redis-cluster-high-availability-for-tiktok-live.html</loc></url>
 <url><loc>https://tarikworked-max.github.io/kumpanya/en/blog/how-to-implement-redis-sliding-window-rate-limiting-and-financial-risk.html</loc></url>
+<url><loc>https://tarikworked-max.github.io/kumpanya/en/blog/how-to-ensure-idempotent-webhook-processing-for-tiktok-live-sales.html</loc></url>
+<url><loc>https://tarikworked-max.github.io/kumpanya/en/blog/how-to-implement-redis-distributed-locking-for-tiktok-live-flash-sales.html</loc></url>
 </urlset>

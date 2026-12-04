@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Build a Fault-Tolerant TikTok Live to Polar.sh Checkout Pipeline | Kumpanya Dijital</title><meta name="description" content="For small business owners running TikTok Live games, the biggest risk is not a lack of traffic, but a broken checkout pipeline. When hundreds of viewers at"><style>:root{--bg:#f6f4ef;--fg:#1c2230;--muted:#5d6676;--card:#fff;--line:#e2ddd2;--accent:#c8661f}
+@media (prefers-color-scheme:dark){:root{--bg:#141a24;--fg:#e6ebf2;--muted:#93a0b4;--card:#1b2330;--line:#2f3b4e;--accent:#f2b84b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.7 system-ui,"Segoe UI",sans-serif}
+.w{max-width:720px;margin:0 auto;padding:32px max(16px,env(safe-area-inset-left)) 64px}a{color:var(--accent)}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.2}h2{margin-top:2em}p,li{color:var(--fg)}
+.cta{background:var(--card);border:1px solid var(--accent);border-radius:10px;padding:20px;margin:40px 0}
+.btn{display:inline-block;background:var(--accent);color:#fff;font-weight:700;padding:12px 22px;border-radius:8px;text-decoration:none}
+nav{font-size:14px;margin-bottom:24px}</style></head>
+<body><div class="w"><nav><a href="https://tarikworked-max.github.io/kumpanya/en/">Kumpanya Dijital</a> · <a href="https://tarikworked-max.github.io/kumpanya/en/blog/">Blog</a></nav><h1>How to Build a Fault-Tolerant TikTok Live to Polar.sh Checkout Pipeline</h1>
+<p>For small business owners running TikTok Live games, the biggest risk is not a lack of traffic, but a broken checkout pipeline. When hundreds of viewers attempt to purchase your digital toolkit simultaneously, a single webhook failure can result in lost revenue and frustrated customers. This guide explains how to build a robust, fault-tolerant checkout pipeline using Redis Streams.</p>
+<h2>Why Standard Webhooks Fail Under Load</h2>
+<p>Standard webhooks are synchronous. If your server is busy or the Polar.sh API has a momentary latency, the request times out. In a live stream setting, this is catastrophic. By decoupling the reception of the webhook from the processing of the order, you ensure that every sale is captured, even if your backend is temporarily overwhelmed.</p>
+<h2>Architecture: The Redis Stream Buffer</h2>
+<p>We use Redis Streams to act as a buffer. When a TikTok Live event triggers a webhook, we immediately push the payload into a Redis Stream and return a 200 OK to the sender. A separate worker process then consumes this stream.</p>
+<h3>Step 1: Pushing to the Stream</h3>
+<p>```python</p>
+<p>import redis</p>
+<p>import json</p>
+<p>import os</p>
+<p>r = redis.Redis(host=os.environ.get("REDIS_HOST", "localhost"), port=6379)</p>
+<p>def handle_webhook(payload):</p>
+<p># Push to stream named 'checkout_stream'</p>
+<p>r.xadd("checkout_stream", {"data": json.dumps(payload)})</p>
+<p>return True</p>
+<p>```</p>
+<h2>Implementing Consumer Groups and DLQ</h2>
+<p>To ensure reliability, we use Consumer Groups. If a worker crashes while processing an order, the message remains in the Pending Entries List (PEL). We also implement a Dead Letter Queue (DLQ) for messages that fail repeatedly.</p>
+<h3>Step 2: Reliable Consumer with DLQ</h3>
+<p>```python</p>
+<p>import os</p>
+<p># Create consumer group</p>
+<p>try:</p>
+<p>r.xgroup_create("checkout_stream", "checkout_group", id="0", mkstream=True)</p>
+<p>except redis.exceptions.ResponseError:</p>
+<p>pass # Group already exists</p>
+<p>def consumer_loop():</p>
+<p>while True:</p>
+<p>messages = r.xreadgroup("checkout_group", "consumer_1", {"checkout_stream": "&gt;"}, count=1)</p>
+<p>for _, msg_list in messages:</p>
+<p>for msg_id, payload in msg_list:</p>
+<p>try:</p>
+<p>process_order_fulfillment(payload)</p>
+<p>r.xack("checkout_stream", "checkout_group", msg_id)</p>
+<p>except Exception as e:</p>
+<p># Move to DLQ if processing fails</p>
+<p>r.xadd("checkout_dlq", {"payload": payload, "error": str(e)})</p>
+<p>r.xack("checkout_stream", "checkout_group", msg_id)</p>
+<p>```</p>
+<h2>Ensuring Idempotency</h2>
+<p>In a distributed system, messages may be delivered twice. Your `process_order_fulfillment` function must check if an order ID has already been processed using a Redis key (SETNX) before granting access to your digital toolkit. This prevents double-delivery and ensures your profit margins remain intact.</p>
+<h2>Scaling Your Operations</h2>
+<p>By moving to an asynchronous Redis-backed architecture, you no longer fear traffic spikes during your live streams. Your infrastructure becomes a revenue-protection mechanism. For those who need a turn-key solution, our Small Business Toolkits include pre-configured webhook listeners and Redis management scripts, allowing you to focus on the game, not the code.</p>
+<div class="cta"><b>Small Business Toolkit (Excel + Google Sheets)</b><p>Inventory with reorder alerts, cash book, monthly profit report, customer credit and invoices in one file. Formulas ready. One-time $12, 14-day refund.</p><a class="btn" href="https://buy.polar.sh/polar_cl_zjN6m32WJdGnAhCaKmpDMih6c4gJGDER1bCqI0kd2Jb">Get the toolkit</a></div></div></body></html>

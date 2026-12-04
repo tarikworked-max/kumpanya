@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Optimize Redis Stream Consumer Groups for TikTok Live Webhooks | Kumpanya Dijital</title><meta name="description" content="Handling high-frequency webhook events from TikTok Live games requires robust queue architecture. When thousands of concurrent viewers trigger events like "><style>:root{--bg:#f6f4ef;--fg:#1c2230;--muted:#5d6676;--card:#fff;--line:#e2ddd2;--accent:#c8661f}
+@media (prefers-color-scheme:dark){:root{--bg:#141a24;--fg:#e6ebf2;--muted:#93a0b4;--card:#1b2330;--line:#2f3b4e;--accent:#f2b84b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.7 system-ui,"Segoe UI",sans-serif}
+.w{max-width:720px;margin:0 auto;padding:32px max(16px,env(safe-area-inset-left)) 64px}a{color:var(--accent)}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.2}h2{margin-top:2em}p,li{color:var(--fg)}
+.cta{background:var(--card);border:1px solid var(--accent);border-radius:10px;padding:20px;margin:40px 0}
+.btn{display:inline-block;background:var(--accent);color:#fff;font-weight:700;padding:12px 22px;border-radius:8px;text-decoration:none}
+nav{font-size:14px;margin-bottom:24px}</style></head>
+<body><div class="w"><nav><a href="https://tarikworked-max.github.io/kumpanya/en/">Kumpanya Dijital</a> · <a href="https://tarikworked-max.github.io/kumpanya/en/blog/">Blog</a></nav><h1>How to Optimize Redis Stream Consumer Groups for TikTok Live Webhooks</h1>
+<p>Handling high-frequency webhook events from TikTok Live games requires robust queue architecture. When thousands of concurrent viewers trigger events like gifts, follows, and shares, your server can easily experience payload drops or race conditions if requests are processed synchronously. Leveraging Redis Streams with Consumer Groups ensures distributed, fault-tolerant, and ordered message processing without data loss.</p>
+<h2>Why Redis Streams Outperform Traditional Lists for TikTok Live</h2>
+<p>Traditional Redis lists (using LPUSH and RPOP) work well for basic queues, but they lack advanced consumer management features. If a worker crashes while processing an event, the payload is permanently lost unless custom in-flight list logic is implemented. Redis Streams introduce immutable append-only logs with explicit message acknowledgment (ACK) mechanisms.</p>
+<p>Key architectural benefits for TikTok Live integration:</p>
+<ul>
+<li><b>Consumer Groups:</b> Distribute webhook processing across multiple worker instances horizontally.</li>
+<li><b>Pending Entries List (PEL):</b> Track unacknowledged messages to automatically recover from worker failures.</li>
+<li><b>Automatic Claiming:</b> Reassign stalled messages to active workers using XAUTOCLAIM.</li>
+</ul>
+<h2>Step-by-Step Implementation of Redis Stream Consumer Groups</h2>
+<p>To set up a robust ingestion pipeline for incoming Polar.sh checkout triggers and TikTok Live webhooks, initialize your stream and consumer group using standard Redis commands:</p>
+<p>```bash</p>
+<p># Create a consumer group named 'webhook-processors' starting from the newest messages</p>
+<p>XGROUP CREATE tiktok:stream webhook-processors $ MKSTREAM</p>
+<p>```</p>
+<p>When a webhook payload hits your Node.js or Python backend, ingest it immediately into the stream before returning an HTTP 200 OK response to TikTok:</p>
+<p>```python</p>
+<p>import redis</p>
+<p>client = redis.Redis(host='localhost', port=6379, db=0)</p>
+<p>def ingest_webhook(payload):</p>
+<p>stream_key = 'tiktok:stream'</p>
+<p>client.xadd(stream_key, {'data': payload})</p>
+<p>```</p>
+<h2>Worker Processing and Acknowledgment Loop</h2>
+<p>Workers must read from the stream using consumer groups, process the transaction (e.g., updating the live leaderboard or triggering a ManyChat automation), and explicitly acknowledge the message.</p>
+<p>```python</p>
+<p>def process_stream_messages():</p>
+<p>group = 'webhook-processors'</p>
+<p>consumer = 'worker-1'</p>
+<p>stream_key = 'tiktok:stream'</p>
+<p>while True:</p>
+<p># Read pending messages assigned to this consumer or new messages</p>
+<p>entries = client.xreadgroup(group, consumer, {stream_key: '&gt;'}, count=10, block=2000)</p>
+<p>if entries:</p>
+<p>for stream, messages in entries:</p>
+<p>for message_id, data in messages:</p>
+<p>try:</p>
+<p># Execute business logic (e.g., sync Polar.sh checkout)</p>
+<p>handle_business_logic(data)</p>
+<p># Acknowledge successful processing</p>
+<p>client.xack(stream_key, group, message_id)</p>
+<p>except Exception as e:</p>
+<p># Handle error or leave in PEL for retry/DLQ routing</p>
+<p>log_error(message_id, e)</p>
+<p>```</p>
+<h2>Handling Failures and Dead Letter Queues (DLQ)</h2>
+<p>When a webhook payload fails processing repeatedly due to downstream database locks or malformed data, it should not block the main stream indefinitely. Implement a maximum delivery retry threshold:</p>
+<ol>
+<li>Check the delivery count of messages in the PEL using `XPENDING`.</li>
+<li>If delivery attempts exceed 5, move the payload to a Dead Letter Queue list (`tiktok:dlq`).</li>
+<li>Alert engineers via monitoring metrics to investigate payload anomalies.</li>
+</ol>
+<p>By implementing Redis Stream Consumer Groups, your TikTok Live infrastructure guarantees zero dropped conversions, maintaining lightning-fast response times and absolute data integrity during flash sales.</p>
+<div class="cta"><b>Small Business Toolkit (Excel + Google Sheets)</b><p>Inventory with reorder alerts, cash book, monthly profit report, customer credit and invoices in one file. Formulas ready. One-time $12, 14-day refund.</p><a class="btn" href="https://buy.polar.sh/polar_cl_zjN6m32WJdGnAhCaKmpDMih6c4gJGDER1bCqI0kd2Jb">Get the toolkit</a></div></div></body></html>

@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Implement Real-Time Inventory Sync and Cart Recovery for TikTok Live Sales | Kumpanya Dijital</title><meta name="description" content="When your TikTok Live game hits a peak, manual inventory management is a recipe for disaster. If you sell an item that is already out of stock due to a 3-s"><style>:root{--bg:#f6f4ef;--fg:#1c2230;--muted:#5d6676;--card:#fff;--line:#e2ddd2;--accent:#c8661f}
+@media (prefers-color-scheme:dark){:root{--bg:#141a24;--fg:#e6ebf2;--muted:#93a0b4;--card:#1b2330;--line:#2f3b4e;--accent:#f2b84b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.7 system-ui,"Segoe UI",sans-serif}
+.w{max-width:720px;margin:0 auto;padding:32px max(16px,env(safe-area-inset-left)) 64px}a{color:var(--accent)}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.2}h2{margin-top:2em}p,li{color:var(--fg)}
+.cta{background:var(--card);border:1px solid var(--accent);border-radius:10px;padding:20px;margin:40px 0}
+.btn{display:inline-block;background:var(--accent);color:#fff;font-weight:700;padding:12px 22px;border-radius:8px;text-decoration:none}
+nav{font-size:14px;margin-bottom:24px}</style></head>
+<body><div class="w"><nav><a href="https://tarikworked-max.github.io/kumpanya/en/">Kumpanya Dijital</a> · <a href="https://tarikworked-max.github.io/kumpanya/en/blog/">Blog</a></nav><h1>How to Implement Real-Time Inventory Sync and Cart Recovery for TikTok Live Sales</h1>
+<h2>The Real-Time Challenge in TikTok Live Selling</h2>
+<p>When your TikTok Live game hits a peak, manual inventory management is a recipe for disaster. If you sell an item that is already out of stock due to a 3-second delay in your dashboard, you face refund fees, customer frustration, and platform penalties. This guide shows you how to sync your inventory in real-time and recover abandoned carts using Polar.sh webhooks.</p>
+<h2>Architecture: The Webhook-to-Redis Pipeline</h2>
+<p>To prevent data loss and overselling, you need a fault-tolerant pipeline. Do not process webhook events directly in your main application thread. Instead, push them into a Redis Stream.</p>
+<p>```python</p>
+<p>import redis</p>
+<p>import json</p>
+<p># Configure Redis connection with connection pooling</p>
+<p>pool = redis.ConnectionPool(host='localhost', port=6379, db=0)</p>
+<p>r = redis.Redis(connection_pool=pool)</p>
+<p>def handle_webhook(payload):</p>
+<p># Use XADD to push the event into the stream</p>
+<p># MAXLEN 10000 ensures we don't overflow memory</p>
+<p>r.xadd('tiktok_events', {'data': json.dumps(payload)}, maxlen=10000, approximate=True)</p>
+<p>```</p>
+<h2>Implementing Idempotent Inventory Sync</h2>
+<p>Duplicate webhooks are common during high-traffic events. Use the `SET NX` command in Redis to ensure each transaction ID is processed exactly once.</p>
+<p>```python</p>
+<p>def process_inventory(event_id, sku, quantity):</p>
+<p>lock_key = f"lock:order:{event_id}"</p>
+<p># Try to acquire lock for 5 seconds</p>
+<p>if r.set(lock_key, "1", nx=True, ex=5):</p>
+<p># Update your inventory database here</p>
+<p>update_db(sku, quantity)</p>
+<p>return True</p>
+<p>return False # Already processed</p>
+<p>```</p>
+<h2>Automated Cart Recovery Strategy</h2>
+<p>If a user clicks your Polar.sh link but doesn't finalize the payment, you lose revenue. Use a 'Delayed Queue' pattern. If a webhook confirms 'checkout_created' but no 'payment_succeeded' event arrives within 15 minutes, trigger an automated follow-up via your CRM.</p>
+<h3>Critical Failure Management (DLQ)</h3>
+<p>If your inventory database is down, do not discard the event. Use a Dead Letter Queue (DLQ). If a worker fails to process an event after 3 retries, move the payload to a `tiktok_events_dlq` list for manual auditing. This ensures you never lose a sale due to a temporary database glitch.</p>
+<h2>Conclusion</h2>
+<p>By decoupling your webhook reception from your order processing using Redis, you create a robust system that can handle thousands of concurrent events during your TikTok Live games. This infrastructure turns your live stream from a chaotic event into a predictable, automated revenue machine.</p>
+<div class="cta"><b>Small Business Toolkit (Excel + Google Sheets)</b><p>Inventory with reorder alerts, cash book, monthly profit report, customer credit and invoices in one file. Formulas ready. One-time $12, 14-day refund.</p><a class="btn" href="https://buy.polar.sh/polar_cl_zjN6m32WJdGnAhCaKmpDMih6c4gJGDER1bCqI0kd2Jb">Get the toolkit</a></div></div></body></html>
